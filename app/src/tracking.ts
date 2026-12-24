@@ -1,11 +1,22 @@
 import type { Hit } from './vision'
-export type Track = { hit: Hit | null; group: number; n: number }
+export type Track = {
+  hit: Hit | null
+  group: number
+  n: number
+  // Drawing only. Never use the previous location to confirm a move or unlock checking.
+  outline?: { x: number; y: number; until: number }
+}
 export const blankTracking = (): Track[] =>
   Array.from({ length: 3 }, () => ({ hit: null, group: -1, n: 0 }))
-export function track(last: Track[], frame: (Hit | null)[]): Track[] {
+export function track(last: Track[], frame: (Hit | null)[], now = performance.now()): Track[] {
   return frame.map((p, i) => {
     const prev = last[i]
-    if (!p) return { hit: null, n: 0, group: -1 }
+    if (!p) {
+      const outline = prev.hit && prev.n >= 3
+        ? { x: prev.hit.x, y: prev.hit.y, until: now + 650 }
+        : prev.outline && now < prev.outline.until ? prev.outline : undefined
+      return { hit: null, n: 0, group: -1, outline }
+    }
     const group = p.x < 0.46 ? 0 : p.x > 0.54 ? 1 : -1
     const a = prev.hit
     const hit = a ? { ...p, x: a.x * 0.36 + p.x * 0.64, y: a.y * 0.36 + p.y * 0.64 } : p

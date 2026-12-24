@@ -78,6 +78,7 @@ function shuffle<T>(a: T[], seed: number) {
   return copy
 }
 export function puzzle(kind: Kind, round = 0, seed = 2718): Puzzle {
+  if (kind !== 'learn' && kind !== 'team' && kind !== 'swap') return puzzle('learn')
   if (!Number.isSafeInteger(round) || round < 0) round = 0
   if (!Number.isSafeInteger(seed) || seed < 0) seed = 2718
   if (kind === 'swap') return { kind, start: [0, 1], target: [1, 0], source: 0, count: 3 }
@@ -103,6 +104,19 @@ export function recipients(c: Config, s: number) {
   return trace(c, s)
     .filter((e) => e.type === 'forward')
     .map((e) => e.port)
+}
+// A scored move changes one port. Read both snapshots without replaying any inputs.
+export function compareMove(before: Config, after: Config, source: number) {
+  const port = before.findIndex((v, i) => v !== after[i])
+  const links = pairs(after).map(({ a, b, linked }) => ({
+    a, b, linked, changed: linked !== (before[a] === before[b]),
+  }))
+  return {
+    port, links,
+    from: before[port], to: after[port],
+    beforeRecipients: recipients(before, source),
+    afterRecipients: recipients(after, source),
+  }
 }
 export type Phase = 'predict' | 'playing' | 'review' | 'edit' | 'passed'
 export type Game = {

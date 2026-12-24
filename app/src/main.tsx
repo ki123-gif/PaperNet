@@ -4,6 +4,7 @@ import {
   init,
   reduce,
   puzzle,
+  compareMove,
   pairs,
   ids,
   shortest,
@@ -17,10 +18,13 @@ import {
   type Kind,
 } from './engine'
 import { Board } from './board'
+import { MoveReview } from './review'
 import { useLabCamera, PrintCards } from './camera'
+import { CameraMeter } from './meter'
 import { useFullscreen } from './fullscreen'
 import { models } from './models'
 import './style.css'
+import './review.css'
 
 const paths = {
   expand: 'M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5',
@@ -116,6 +120,7 @@ function App() {
       )
   const missing = cam.marks.findIndex((o) => !o.hit)
   const border = cam.marks.findIndex((o) => o.hit && o.group === -1)
+  const small = cam.marks.findIndex((o) => o.hit && o.hit.side < 38)
   const cameraHelp: Record<string, string> = {
     NotAllowedError: tr('Allow camera access in your browser and retry.', '请在浏览器中允许使用相机后重试。'),
     NotFoundError: tr('Connect a camera and retry.', '未找到摄像头，请连接后重试。'),
@@ -125,6 +130,18 @@ function App() {
   }
   const alignMessage = cam.stalled
     ? tr('Video paused. Check the camera and realign the cards.', '视频暂停，请检查相机，恢复后重新对齐纸卡。')
+    : cam.duplicates.length
+      ? tr(
+          'Duplicate card ' + names(cam.duplicates) + '. Keep one copy of each card in view.',
+          names(cam.duplicates) + ' 卡重复，每个编号只保留一张。'
+        )
+    : missing >= 0 && cam.brightness < 55
+      ? tr('The image is dark. Light card ' + name(missing) + ' evenly.', '画面偏暗，请给 ' + name(missing) + ' 卡均匀补光。')
+    : missing >= 0 && small !== -1
+      ? tr(
+          'Move closer while keeping card ' + name(missing) + ' and all white borders in view.',
+          '请靠近纸卡，并让 ' + name(missing) + ' 卡和所有白边完整入镜。'
+        )
     : missing >= 0
       ? tr(
           'Show all of card ' + name(missing) + ', including the white edges.',
@@ -139,8 +156,10 @@ function App() {
             'Match the marked positions and hold the cards still.',
             '请按照画面提示摆放并保持纸卡静止。',
           )
-  const cost = shortest(p, p.start)!.length,
+  const cost = shortest(p, p.start)?.length,
     tip = shortest(p, c)?.[0]
+  const previous = g.history.at(-1)
+  const change = previous && compareMove(previous, c, p.source)
   const checks = pairs(c).map(({ a, b, linked }) => ({
     a,
     b,
@@ -229,6 +248,11 @@ function App() {
     if (swap) start('learn', 0)
     else start(p.kind, (round + 1) % (team ? 20 : 18))
   }
+  const moveMessage = change && !swap
+    ? tr('Broadcast from ', '广播发送方 ') + source + ' · ' +
+      (names(change.beforeRecipients) || tr('Nobody', '无人')) + ' → ' +
+      (names(change.afterRecipients) || tr('Nobody', '无人'))
+    : null
   const message = playing
     ? event.type === 'ingress'
       ? tr('Frame arrives at SW-01 from ', '帧从以下设备进入交换机 ') +
@@ -240,6 +264,8 @@ function App() {
         : tr('Skip ', '不转发至 ') + name(event.port) + ' · ' + tr('different VLAN', '不同 VLAN')
     : review || (edit && g.replay)
       ? tr('Broadcast recipients: ', '广播接收者为 ') + got
+      : moveMessage && (edit || passed)
+        ? moveMessage
       : passed
         ? tr('All conditions satisfied.', '所有目标已达成。')
         : predict
@@ -527,11 +553,16 @@ function App() {
                             <span>{names(members(c, v)) || '—'}</span>
                           </div>
                         ))
-                      : checks.map((q) => (
+                      : checks.map((q, i) => (
                           <div key={String(q.a) + q.b} className="rel">
                             <b>
                               {name(q.a)} ↔ {name(q.b)}
                             </b>
+                            {change?.links[i].changed && (
+                              <small className="prior">
+                                {q.linked ? tr('Isolated', '隔离') : tr('Connected', '互通')} →
+                              </small>
+                            )}
                             <span className={q.linked === q.wanted ? 'good' : 'warn'}>
                               {q.linked === q.wanted ? '✓ ' : '× '}
                               {q.linked ? tr('Connected', '互通') : tr('Isolated', '隔离')}
@@ -541,7 +572,7 @@ function App() {
                 </div>
                 <div className="score">
                   {tr('Moves', '已移动')} <b data-id="moves">{g.moves}</b> <em />{' '}
-                  {tr('Minimum', '最少')} <b>{cost}</b>
+                  {tr('Minimum', '最少')} <b>{cost ?? tr('Unreachable', '无解')}</b>
                   {g.usedHelp ? ' · ' + tr('Hint used', '已提示') : ''}
                 </div>
                 {edit && (g.blocked || g.checked || g.hint > 0) && (
@@ -606,6 +637,7 @@ function App() {
                 <I id={predict ? 'wave' : 'arrow'} />
               </button>
               <div className="secondary">
+                {passed && g.moves > 0 && <MoveReview game={g} icons={flat ? null : icons} zh={zh} />}
                 {review && (
                   <button onClick={play} disabled={locked}>
                     <I id="play" />
@@ -645,6 +677,7 @@ function App() {
             </button>
           )}
         </footer>
+        {cam.live && <CameraMeter zh={zh} meter={cam.meter} />}
       </div>
       <dialog ref={dialog}>
         <h2>PaperNet · {tr('Field guide', '实验指南')}</h2>

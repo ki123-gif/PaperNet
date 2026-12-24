@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:06,000
+Three PCs share one switch. Will B receive a broadcast from A?
+
+2
+00:00:06,000 --> 00:00:12,000
+The blue and green zones stand for VLAN assignments on the switch.
+
+3
+00:00:12,000 --> 00:00:17,000
+Let's test a prediction. Suppose only B receives the frame.
+
+4
+00:00:17,000 --> 00:00:22,000
+The switch skips B. It forwards the frame to C.
+
+5
+00:00:22,000 --> 00:00:26,000
+A and C share VLAN 10. B belongs to VLAN 20.
+
+6
+00:00:26,000 --> 00:00:31,000
+A broadcast stays in its VLAN and never returns to its sender.
+
+7
+00:00:31,000 --> 00:00:36,000
+Now connect A and B while keeping C separate.
+
+8
+00:00:36,000 --> 00:00:40,000
+Moving B into VLAN 10 connects all three PCs.
+
+9
+00:00:40,000 --> 00:00:45,000
+A can reach B, but C can still receive their broadcasts. The check fails.
+
+10
+00:00:45,000 --> 00:00:50,000
+Undo that move. Which single change would satisfy all three conditions?
+
+11
+00:00:50,000 --> 00:00:56,000
+Move A into VLAN 20. A now shares a VLAN with B, leaving C on its own.
+
+12
+00:00:56,000 --> 00:01:00,000
+One move works. Checking every pair prevents a false success.
+
+13
+00:01:00,000 --> 00:01:06,000
+The replay uses saved port assignments. It never changes the score.
+
+14
+00:01:06,000 --> 00:01:10,000
+Watch A move. Its broadcast recipient changes from C to B.
+
+15
+00:01:10,000 --> 00:01:15,000
+B and C stay isolated throughout.
+
+16
+00:01:15,000 --> 00:01:21,000
+With five PCs, the goal is to group A, B and C separately from D and E.
+
+17
+00:01:21,000 --> 00:01:25,000
+First move B to VLAN 10.
+
+18
+00:01:25,000 --> 00:01:29,000
+Then move E to VLAN 20 to join D.
+
+19
+00:01:29,000 --> 00:01:36,000
+Send a new broadcast from A. Only B and C should receive it.
+
+20
+00:01:36,000 --> 00:01:41,000
+The lab checks all ten pairs. Two moves are enough.
+
+21
+00:01:41,000 --> 00:01:46,000
+Breadth-first search tries legal moves in order of path length.
+
+22
+00:01:46,000 --> 00:01:51,000
+Each move costs one, so the first solution gives a minimum.
+
+23
+00:01:51,000 --> 00:01:56,000
+Swap the VLAN assignments of A and B. They must stay isolated at every step.
+
+24
+00:01:56,000 --> 00:02:00,000
+Moving A straight to B's VLAN would break isolation. The lab blocks it.
+
+25
+00:02:00,000 --> 00:02:04,000
+Use VLAN 30 as temporary space for A.
+
+26
+00:02:04,000 --> 00:02:08,000
+Now B can move into the empty VLAN 10.
+
+27
+00:02:08,000 --> 00:02:13,000
+Finally, move A from VLAN 30 to VLAN 20.
+
+28
+00:02:13,000 --> 00:02:17,000
+The swap takes three moves. A and B never share a VLAN.
+
+29
+00:02:17,000 --> 00:02:22,000
+This walkthrough uses the virtual desk. Camera tests used synthetic frames.
+
+30
+00:02:22,000 --> 00:02:26,000
+Printed cards and classroom learning outcomes still need field testing.
+
+31
+00:02:26,000 --> 00:02:30,000
+Try the offline VLAN lab   •   github.com/ki123-gif/PaperNet

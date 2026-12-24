@@ -1,7 +1,7 @@
 {
   "name": "papernet-lab",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "test": "vitest run tests",
     "preview": "vite preview",
     "test:light": "node tests/light.mjs",
+    "test:soak": "npm run build && playwright test --config=playwright.soak.ts",
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {

@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest'
 import {
   bits,
+  compareMove,
   ids,
   init,
   pool,
@@ -13,7 +14,7 @@ import {
   type Puzzle,
 } from '../src/engine'
 import { accepted, blankTracking, track } from '../src/tracking'
-import { cell, detect } from '../src/vision'
+import { cell, detect, inspectFrame } from '../src/vision'
 test('all starting configs and independent Hamming distance oracle', () => {
   for (const [n, targets, expected] of [
     [3, [1, 2, 4], [6, 18, 0]],
@@ -99,5 +100,59 @@ test('duplicate printed markers and blank frames must be rejected', () => {
         data.fill(0, offset, offset + 3)
       }
     expect(!!detect(frame)[0]).toBe(dx === 20)
+    expect(inspectFrame(frame).duplicates).toEqual(dx === 20 ? [] : [0])
   }
+})
+
+test('a lost outline is visual only and must expire even under repeated misses', () => {
+  const hits = [0.2, 0.8, 0.3].map(x => ({ x, y: 0.5, angle: 0, side: 60, errors: 0 }))
+  let t = blankTracking()
+  for (let i = 0; i < 3; i++) t = track(t, hits, i * 100)
+  const missing = [null, hits[1], hits[2]]
+  t = track(t, missing, 300)
+  expect(t[0].outline?.x).toBeCloseTo(0.2)
+  expect(t[0].hit).toBeNull()
+  expect(accepted(t)).toBe(false)
+  t = track(t, missing, 949)
+  expect(t[0].outline).toBeDefined()
+  t = track(t, missing, 950)
+  expect(t[0].outline).toBeUndefined()
+  t = track(track(t, hits), hits)
+  expect(accepted(t)).toBe(false)
+  expect(accepted(track(t, hits))).toBe(true)
+})
+
+test('explaining the first solution keeps B and C isolated and changes the other two pairs', () => {
+  const before = [0, 1, 0], after = [1, 1, 0]
+  expect(compareMove(before, after, 0)).toEqual({
+    port: 0, from: 0, to: 1, beforeRecipients: [2], afterRecipients: [1],
+    links: [
+      { a: 0, b: 1, linked: true, changed: true },
+      { a: 0, b: 2, linked: false, changed: true },
+      { a: 1, b: 2, linked: false, changed: false },
+    ],
+  })
+})
+
+test('every legal move changes only pairs involving that port, including other senders', () => {
+  for (const n of [3, 5]) {
+    for (const state of ids(1 << n)) {
+      const before = bits(n, state)
+      for (const i of ids(n)) {
+        const after = bits(n, state ^ (1 << i))
+        for (const source of ids(n)) {
+          const diff = compareMove(before, after, source)
+          expect(diff.links.filter(l => l.changed)).toHaveLength(n - 1)
+          expect(diff.links.every(l => l.changed === (l.a === i || l.b === i))).toBe(true)
+          expect(diff.afterRecipients).toEqual(ids(n).filter(k => k !== source && after[k] === after[source]))
+        }
+      }
+    }
+  }
+})
+
+test('invalid deck mode or seed falls back to the default lesson or sequence', () => {
+  expect(puzzle('unknown' as 'learn', 4, 1)).toEqual(puzzle('learn'))
+  expect(puzzle('team', 7, -1)).toEqual(puzzle('team', 7))
+  expect(puzzle('learn', NaN, Infinity)).toEqual(puzzle('learn'))
 })

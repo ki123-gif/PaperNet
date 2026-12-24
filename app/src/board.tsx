@@ -5,8 +5,9 @@ type XY = { x: number; y: number }
 type Drag = XY & { id: number; moved: boolean; startX: number; startY: number }
 type Props = {
   g: Game
-  send: Dispatch<Event>
-  cam: ReturnType<typeof useLabCamera>
+  send?: Dispatch<Event>
+  cam?: ReturnType<typeof useLabCamera>
+  highlight?: number
   zh: boolean
   icons: string[][] | null
 }
@@ -31,13 +32,14 @@ const pct = (v: number) => v * 100 + '%'
 const led = ['#285ef0', '#008d69', '#c17712']
 // SMIL's default clock starts at SVG creation, long before the learner presses Send.
 const beginMotion = (animation: SVGAnimateMotionElement | null) => animation?.beginElement?.()
-export function Board({ g, send, cam, zh, icons }: Props) {
+export function Board({ g, send, cam, zh, icons, highlight }: Props) {
   const { p, c, phase } = g
   const area = useRef<HTMLDivElement>(null),
     [drag, setDrag] = useState<Drag | null>(null)
-  const canMove = phase === 'edit' && !cam.live
+  const live = cam?.live
+  const canMove = phase === 'edit' && !live && !!send
   const pos = c.map((_, i) => {
-    const hit = cam.live && cam.marks[i]?.hit
+    const hit = live && cam.marks[i]?.hit
     if (hit) return { x: hit.x, y: hit.y }
     return drag && drag.id === i && drag.moved ? drag : layout(c, i, p.count)
   })
@@ -59,7 +61,7 @@ export function Board({ g, send, cam, zh, icons }: Props) {
     })
   }
   function place(i: number, to: number) {
-    if (canMove) send({ type: 'move', action: { port: i, to } })
+    if (canMove) send?.({ type: 'move', action: { port: i, to } })
   }
   function up(e: PointerEvent<HTMLButtonElement>) {
     if (!drag || !e.isPrimary) return
@@ -72,22 +74,22 @@ export function Board({ g, send, cam, zh, icons }: Props) {
   const isFrame = phase === 'playing' || phase === 'review'
   const last = phase === 'playing' ? events[g.step] : null
   const maxCount = Math.max(...ids(p.count).map((v) => members(c, v).length))
-  const compact = !cam.live && (c.length > 3 || maxCount >= 3),
+  const compact = !live && (c.length > 3 || maxCount >= 3),
     packed = maxCount > 3
-  const cross = cam.live && !cam.synced
-  const positionsOK = cam.marks.map((m, i) => m.group === g.c[i] && m.n >= 3)
+  const cross = live && !cam.synced
+  const positionsOK = cam?.marks.map((m, i) => m.group === g.c[i] && m.n >= 3)
   return (
     <div
       className={
         'desk ' +
-        (cam.live ? 'live ' : '') +
+        (live ? 'live ' : '') +
         (compact ? 'compact ' : '') +
         (packed ? 'packed ' : '') +
         (p.count === 3 ? 'swap' : '')
       }
     >
-      <div className="surface" ref={area} style={{ '--ratio': cam.ratio } as CSSProperties}>
-        <video aria-hidden="true" muted playsInline ref={cam.video} hidden={!cam.live} />
+      <div className="surface" ref={area} style={{ '--ratio': cam?.ratio } as CSSProperties}>
+        {cam && <video aria-hidden="true" muted playsInline ref={cam.video} hidden={!live} />}
         {ids(p.count).map((v) => (
           <div
             className={
@@ -104,7 +106,7 @@ export function Board({ g, send, cam, zh, icons }: Props) {
         ))}
         <svg className="wires" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           {pos.map(({ x, y }, i) => {
-            if (cam.live && !cam.marks[i].hit) return null
+            if (live && !cam.marks[i].hit) return null
             const X = 1000 * x,
               Y = 600 * y,
               sx = center.x * 1000,
@@ -178,7 +180,19 @@ export function Board({ g, send, cam, zh, icons }: Props) {
           )}
         </div>
         {pos.map(({ x, y }, i) => {
-          if (cam.live && !cam.marks[i].hit) return null
+          if (live && !cam.marks[i].hit) {
+            const ghost = cam.marks[i].outline
+            return ghost && !cam.duplicates.includes(i) ? (
+              <span
+                key={i}
+                className="lost-card"
+                aria-hidden="true"
+                style={{ left: pct(ghost.x), top: pct(ghost.y) }}
+              >
+                {name(i)} ?
+              </span>
+            ) : null
+          }
           const event = visible.find((e) => e.port === i)
           const uri = icons?.[i]?.[c[i]]
           const active = drag?.id === i && drag.moved
@@ -188,7 +202,7 @@ export function Board({ g, send, cam, zh, icons }: Props) {
               key={i}
               data-host={name(i)}
               aria-label={'PC ' + name(i) + ', ' + vlan(c[i])}
-              className={'host v' + c[i] + (active ? ' moving' : '')}
+              className={'host v' + c[i] + (active ? ' moving' : '') + (i === highlight ? ' changed' : '')}
               style={{ left: pct(x), top: pct(y) }}
               disabled={!canMove}
               onPointerDown={(e) => down(i, e)}
@@ -230,12 +244,12 @@ export function Board({ g, send, cam, zh, icons }: Props) {
             </button>
           )
         })}
-        {cam.live && cross && (
+        {cross && (
           <div className="align">
             {zh ? '请按分组摆放' : 'Align cards'} ·{' '}
             {c.map((v, i) => (
               <b key={i}>
-                {name(i)} → {(v + 1) * 10} {positionsOK[i] ? '✓' : ''}
+                {name(i)} → {(v + 1) * 10} {positionsOK?.[i] ? '✓' : ''}
               </b>
             ))}
           </div>

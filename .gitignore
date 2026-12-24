@@ -6,6 +6,8 @@
 *.local
 *.log
 .DS_Store
+/work/
+/app/soak.local/
 
 # Local planning, handoff notes and submission drafts
 /PaperNet-Plan.md

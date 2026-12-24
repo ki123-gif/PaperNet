@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { detect, cell } from './vision'
+import { inspectFrame, cell } from './vision'
 import { blankTracking, track, accepted } from './tracking'
 import { name, same, type Game, type Event } from './engine'
+import { emptyMeter } from './meter'
+
+const blankFrame = { duplicates: [] as number[], brightness: 128 }
 export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
   const [live, setLive] = useState(false),
     [stalled, setStalled] = useState(false),
@@ -14,6 +17,8 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
     session = useRef(0),
     lastFrame = useRef(0)
   const [ratio, setRatio] = useState(4 / 3)
+  const meter = useRef(emptyMeter())
+  const [quality, setQuality] = useState(blankFrame)
   const ready = accepted(marks)
   const positions = marks.map((t) => t.group)
   const synced = ready && same(positions, g.c)
@@ -24,6 +29,7 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
       t.stop()
     })
     camera.current = null
+    meter.current = emptyMeter()
     lastFrame.current = 0
     setStalled(false)
     if (video.current) video.current.srcObject = null
@@ -34,6 +40,7 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
   }
   function realign() {
     align(false)
+    setQuality(blankFrame)
     setMarks(blankTracking())
   }
   function fresh() {
@@ -149,9 +156,14 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
         realign()
       }
       ctx.drawImage(el, 0, 0, w, h)
-      const frame = detect(ctx.getImageData(0, 0, w, h))
-      lastFrame.current = performance.now()
-      setMarks((prev) => track(prev, frame))
+      const { hits, duplicates, brightness } = inspectFrame(ctx.getImageData(0, 0, w, h))
+      const now = performance.now()
+      lastFrame.current = now
+      meter.current.samples++
+      if (hits.every(Boolean)) meter.current.complete++
+      meter.current.size = el.videoWidth + ' × ' + el.videoHeight
+      setQuality({ duplicates, brightness })
+      setMarks((prev) => track(prev, hits, now))
     }, 86)
     return () => {
       clearInterval(token)
@@ -182,6 +194,8 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
     video,
     ratio,
     marks,
+    meter,
+    ...quality,
     aligned,
     synced,
     stalled,

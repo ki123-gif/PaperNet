@@ -1,5 +1,7 @@
 # Sources and notices
 
+- The 0.4.0 walkthrough is an automated Playwright screen recording of the local virtual desk. The pointer indicator, English captions and caption strip were added for the demonstration. FFmpeg encoded the video with no audio. The older short clip shows version 0.2.0.
+
 - Project input and visual direction came from the PaperNet M0 handoff, its execution brief and the supplied reference. The product screenshots are captures of the implemented app.
 - Computer cases, vents, keyboards and screens are built in code from geometry. PaperNet uses a custom SVG mark, native CSS, SVG and system fonts. The printed card patterns come from the M0 vocabulary. No external photograph, music, hosted font or downloaded 3D model is used in the application.
 - Runtime dependencies include React, React DOM, Scheduler and Three.js including RoundedBoxGeometry. Their installed licenses are embedded in the built HTML by `app/tools/notices.mjs`.

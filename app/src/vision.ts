@@ -6,10 +6,15 @@ type Hit = Pt & { angle: number; side: number; errors: number }
 function cell(id: number, x: number, y: number): boolean {
   return x > 0 && x < 5 && y > 0 && y < 5 && codes[id][(y - 1) * 4 + x - 1] === '1'
 }
-function detect(
-  frame: { width: number; height: number; data: Uint8ClampedArray },
-  mode: 'local' | 'global' = 'local',
-): (Hit | null)[] {
+type Frame = { width: number; height: number; data: Uint8ClampedArray }
+type Threshold = 'local' | 'global'
+
+function detect(frame: Frame, mode: Threshold = 'local') {
+  return inspectFrame(frame, mode).hits
+}
+
+// Keep diagnostic metadata separate from the ID-indexed input to the rule engine.
+export function inspectFrame(frame: Frame, mode: Threshold = 'local') {
   const { width: w, height: h, data } = frame,
     n = w * h
   const gray = new Uint8Array(n),
@@ -175,7 +180,7 @@ function detect(
     }
   }
   for (const id of duplicate) hits[id] = null
-  return hits
+  return { hits, duplicates: [...duplicate], brightness: Math.round(sum / n) }
 }
 export { codes, cell, detect }
 export type { Hit }

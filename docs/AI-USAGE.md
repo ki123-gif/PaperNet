@@ -1,4 +1,10 @@
-# AI assistance record · 0.3.0
+# AI assistance record · 0.4.0
+
+## 2026-12-24 · 0.4.0
+
+Codex implemented move comparison, read-only playback, camera diagnostics, temporary marker outlines and the timing panel. It added unit and browser checks, ran synthetic video tests, reviewed screenshots and prepared a local English-captioned recording of the working virtual lab with Playwright and FFmpeg. No physical trials or student observations were generated.
+
+Student review is pending. Reproduce a rejected all-connected configuration, undo it, then solve the first puzzle. Check the three pair changes in the replay. Explain why an outline cannot confirm a move and why page refresh and detection have different rates. Record any corrections and retests here.
 
 ## 2026-12-24 · 0.3.0
 

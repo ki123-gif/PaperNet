@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { codes } from '../src/vision'
+import { useCards } from './cards'
 const url = new URL('../dist/index.html', import.meta.url).href
 const ui = (p: Page) => ({
   id: (key: string) => p.locator('[data-id="' + key + '"]'),
@@ -197,68 +197,6 @@ test('offline without WebGL, reduced motion, accept a two-move equivalent groupi
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
-// Draw only into a local synthetic track. No camera permission or recorded footage is used.
-async function useCards(page: Page) {
-  await page.addInitScript((dictionary) => {
-    Object.defineProperty(navigator, 'mediaDevices', {
-      value: {
-        getUserMedia: async (constraints: MediaStreamConstraints) => {
-          if (constraints.audio !== false) throw new Error('unexpected audio request')
-          const canvas = document.createElement('canvas')
-          canvas.width = 640
-          canvas.height = 360
-          const ctx = canvas.getContext('2d')!
-          const stream = canvas.captureStream(20)
-          const track = stream.getVideoTracks()[0]
-          const data = document.documentElement.dataset
-          data.opened = String(Number(data.opened ?? 0) + 1)
-          const timer = window.setInterval(() => {
-            if (track.readyState === 'ended') {
-              data.ended = 'yes'
-              data.closed = String(Number(data.closed ?? 0) + 1)
-              clearInterval(timer)
-              return
-            }
-            const mode = data.fixture
-            if (mode === 'frozen') return
-            if (mode === 'disconnect') {
-              track.dispatchEvent(new Event('ended'))
-              return
-            }
-            const portrait = mode === 'portrait'
-            const w = portrait ? 360 : 640, h = portrait ? 640 : 360
-            if (canvas.width !== w) {
-              canvas.width = w
-              canvas.height = h
-            }
-            ctx.fillStyle = '#ddd'
-            ctx.fillRect(0, 0, w, h)
-            if (mode === 'blank') return
-            dictionary.forEach((bits, i) => {
-              if (i === 2 && mode === 'missing') return
-              const cx = mode === 'moved' ? 0.67 : mode === 'divider' ? 0.5 : 0.21
-              const x = Math.round(w * [cx, 0.8, 0.2][i]) - 42
-              const y = Math.round(h * [0.25, 0.62, 0.71][i]) - 42
-              ctx.fillStyle = 'black'
-              ctx.fillRect(x, y, 84, 84)
-              ctx.fillStyle = 'white'
-              for (let k = 0; k < 16; k++)
-                if (bits[k] === '1')
-                  ctx.fillRect(x + ((k % 4) + 1) * 14, y + ((k >> 2) + 1) * 14, 14, 14)
-            })
-          }, 48)
-          if (data.fixture === 'delayed')
-            await new Promise<void>((resolve) => window.addEventListener('grant', () => resolve(), {once: true}))
-          return stream
-        },
-      },
-      configurable: true,
-    })
-  }, codes)
-  await page.reload()
-  return (mode: string) => page.evaluate((m) => (document.documentElement.dataset.fixture = m), mode)
-}
-
 async function editCards(page: Page) {
   const frame = await useCards(page)
   const { id, go, choose } = ui(page)
@@ -423,4 +361,102 @@ test('permission granted but first frame never plays, track released after timeo
   await expect(page.locator('html')).toHaveAttribute('data-closed', '1')
   await expect(id('live')).toBeEnabled()
   await expect(id('virtual')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('only committed moves play back, with before and after links and no score changes', async ({ page }) => {
+  const { id, host, choose, go, heading } = ui(page)
+  await choose(1)
+  for (let k = 0; k < 3; k++) await go()
+  await host('B').click()
+  await id('undo').click()
+  await host('A').click()
+  await expect(page.locator('.prior')).toHaveCount(2)
+  await expect(page.locator('.caption')).toContainText('C → B')
+  await go()
+  await id('review-moves').click()
+  const review = page.getByRole('dialog', { name: 'Review moves' })
+  await expect(review.locator('.step-summary')).toContainText('Step 1 / 1')
+  await expect(review.locator('.delta dd')).toHaveText(['A–B', 'A–C', 'B–C'])
+  await expect(review.locator('.receipt')).toContainText('C → B')
+  const slider = review.getByRole('slider')
+  await slider.press('Home')
+  await expect(review.locator('.step-summary')).toContainText('Starting layout')
+  await expect(review.locator('[data-host=A]')).toHaveAccessibleName('PC A, VLAN 10')
+  await expect(review.locator('[data-host=A]')).toBeDisabled()
+  await id('run').click()
+  await expect(review.locator('[data-host=A]')).toHaveAccessibleName('PC A, VLAN 20')
+  await expect(id('run')).toHaveText('Play')
+  await page.keyboard.press('Escape')
+  await expect(id('review-moves')).toBeFocused()
+  await expect(id('moves')).toHaveText('1')
+  await expect(heading).toHaveText('Optimal solution')
+  await go()
+  await expect(id('review-moves')).toHaveCount(0)
+})
+
+test('review on a narrow screen covers five hosts and all three migration snapshots', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const { id, host, go } = ui(page)
+  await id('language').click()
+  await id('team').click()
+  await host('B').click()
+  await host('E').click()
+  await go()
+  await id('review-moves').click()
+  const review = page.getByRole('dialog', { name: '回看步骤' })
+  await expect(review.locator('.step-summary')).toContainText('PC E')
+  await review.getByRole('button', { name: '上一步' }).click()
+  await expect(review.locator('.step-summary')).toContainText('PC B')
+  await expect(review.locator('.receipt')).toContainText('B + C + E')
+  await expect(review.locator('.delta dd').last()).toContainText('A–E')
+  expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await review.getByRole('button', { name: '关闭' }).click()
+  await id('swap').click()
+  for (const k of ['A', 'B', 'A']) await host(k).press('ArrowLeft')
+  await go()
+  await id('review-moves').click()
+  await expect(review.locator('.review-info')).toContainText('仍然隔离')
+  await expect(review.locator('.step-summary')).toContainText('30 → VLAN 20')
+  await id('run').click()
+  await id('run').click()
+  await expect(review.locator('.step-summary')).toContainText('起始分组')
+  await review.getByRole('button', { name: '下一步' }).click()
+  await expect(review.locator('.step-summary')).toContainText('10 → VLAN 30')
+  await review.getByRole('slider').press('ArrowRight')
+  await expect(review.locator('.step-summary')).toContainText('20 → VLAN 10')
+  await page.keyboard.press('Escape')
+  await expect(id('moves')).toHaveText('3')
+})
+
+test('diagnostics, a brief outline, duplicate IDs and camera solution review', async ({ page }) => {
+  const frame = await editCards(page)
+  const { id, go } = ui(page)
+  await page.locator('.camera-meter summary').click()
+  const readings = page.locator('.readings dd')
+  await expect(readings.nth(1)).toHaveText('640 × 360')
+  await expect(readings.nth(2)).toHaveText(/[\d.]+ fps/)
+  await expect(readings.nth(3)).toHaveText(/[\d.]+ Hz/)
+  await expect(readings.nth(4)).toHaveText(/[1-9]\d* \/ [1-9]\d*/)
+  await frame('missing')
+  await expect(page.locator('.lost-card')).toContainText('C ?')
+  await expect(id('primary')).toBeDisabled()
+  await expect(page.locator('.lost-card')).toHaveCount(0)
+  await frame('duplicate')
+  await expect(page.locator('aside .alert')).toContainText('Duplicate card A')
+  await expect(id('primary')).toBeDisabled()
+  await frame('dark')
+  await expect(page.locator('aside .alert')).toContainText('dark')
+  await frame('start')
+  await expect(id('primary')).toBeEnabled()
+  await expect(id('moves')).toHaveText('0')
+  await frame('moved')
+  await expect(id('moves')).toHaveText('1')
+  await go()
+  await id('review-moves').click()
+  await expect(page.locator('.move-review .delta dd')).toHaveText(['A–B', 'A–C', 'B–C'])
+  await expect(page.locator('.move-review video')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await id('virtual').click()
+  await expect(page.locator('.camera-meter')).toHaveCount(0)
+  await expect(id('moves')).toHaveText('1')
 })

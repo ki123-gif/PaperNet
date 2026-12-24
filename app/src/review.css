@@ -1,0 +1,179 @@
+dialog.move-review {
+  width: min(94vw, 660px);
+  max-height: 94dvh;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.review-head, .scrub, .step-summary, .receipt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.review-head {
+  justify-content: space-between;
+  padding: 6px 10px 6px 22px;
+}
+.review-head h2 {
+  font-size: 19px;
+}
+.move-review .desk {
+  min-height: 0;
+  height: clamp(265px, 40dvh, 365px);
+}
+.move-review .host.changed .station {
+  color: white;
+  background: var(--v);
+  outline: 2px solid white;
+}
+.move-review .host.changed .station i {
+  background: white;
+}
+.move-review .tag {
+  top: 2.5%;
+  padding: 5px 9px;
+}
+.move-review .compact .tag {
+  top: 1%;
+}
+.scrub {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.scrub input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--blue);
+}
+.move-review :is(.review-head, .scrub) > button {
+  border-radius: 10px;
+  font: 24px Arial, sans-serif;
+  width: 44px;
+  min-height: 44px;
+  color: var(--blue);
+}
+.move-review .scrub button:disabled {
+  color: #adb9ce;
+}
+.move-review .scrub button.run {
+  background: #eaf0ff;
+  width: 72px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.review-info {
+  padding: 18px 22px 22px;
+}
+.step-summary {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.step-summary span {
+  font-weight: 600;
+  color: #2150cc;
+}
+.step-summary strong {
+  font: bold 16px Consolas, monospace;
+}
+.move-review .review-info p {
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.receipt span {
+  margin-left: auto;
+}
+.receipt b, .receipt strong {
+  color: #13243d;
+}
+.delta {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+.delta dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.delta dd {
+  margin: 6px 0 0;
+  font: bold 14px/1.4 Consolas, monospace;
+}
+@media (max-width: 560px) {
+  .review-head, .scrub, .review-info {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .scrub {
+    gap: 3px;
+    padding-block: 4px;
+  }
+  .move-review .scrub button.run {
+    width: 56px;
+  }
+  .move-review .review-info p, .step-summary, .step-summary strong {
+    font-size: 12px;
+  }
+  .receipt {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .delta {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .delta div {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .delta dt {
+    flex: none;
+  }
+  .delta dd {
+    margin: 0;
+    font-size: 13px;
+    text-align: right;
+  }
+}
+@media (max-height: 500px) and (min-width: 710px) {
+  dialog.move-review[open] {
+    width: 96vw;
+    display: grid;
+    grid-template-columns: 55% 45%;
+  }
+  .move-review .desk {
+    height: max(238px, calc(92dvh - 120px));
+  }
+  .review-head {
+    grid-column: 1 / -1;
+  }
+  .review-info {
+    grid-area: 2 / 2 / 4 / 3;
+    padding: 12px;
+  }
+  .step-summary {
+    flex-wrap: wrap;
+  }
+  .receipt {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .delta {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .delta dd {
+    margin-top: 0;
+  }
+  .scrub {
+    padding-block: 2px;
+  }
+}
