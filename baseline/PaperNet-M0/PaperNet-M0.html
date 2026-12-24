@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperNet · 分组实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#182437;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid #e1e5ea}
+.wrap{width:min(1150px,93%);margin:auto}
+header .wrap,.row,.tabs,.logo,.sub,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:74px}.logo{font:bold 24px Arial;letter-spacing:-1px}.logo span{font:12px monospace;color:#66728a;letter-spacing:1px;border-left:1px solid #cad2df;padding-left:14px}
+button{font:inherit;font-weight:600;font-size:14px;color:inherit;background:white;border:1px solid #d8dfe6;border-radius:10px;padding:9px 15px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.96)}button:focus-visible{outline:3px solid #4679ee;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.head{margin:40px 0 24px;align-items:end}h1{font-size:clamp(26px,3vw,37px);line-height:1.2;letter-spacing:-1.2px;margin:8px 0}
+small,.mono{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.35px;color:#315ec7}
+p{margin:0;color:#596983}.tabs{background:#e6e9ef;padding:4px;border-radius:13px;gap:3px;flex-shrink:0}
+.tabs button{border:none;background:none;color:#606d80;padding:8px 18px}.tabs button[aria-pressed=true]{background:white;color:#152842;box-shadow:0 1px 4px #27395620}
+main{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.work,aside{border-radius:20px;overflow:hidden;background:white;border:1px solid #e0e5eb}
+.sub{padding:15px 20px;font-size:14px}.sub span{font:13px monospace;color:#546579}
+#board{position:relative;isolation:isolate;touch-action:none;user-select:none;aspect-ratio:1.66;overflow:hidden;background:linear-gradient(90deg,#e7eeff 50%,#e1f5ee 50%)}
+#board:before{content:"";position:absolute;inset:0;background:radial-gradient(#3d5c8e24 1px,transparent 1px) 0 0 / 18px 18px}
+#board:after{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px dashed #8797a3;z-index:-1}
+#board.live:after{z-index:0;border-color:white}
+.zone{position:absolute;top:5%;color:#2955cd;font:bold 14px monospace;letter-spacing:1px;left:4%;z-index:2}.zone.right{left:auto;right:4%;color:#08715d}
+.live .zone{background:#fffe;border-radius:4px;padding:4px}
+#board>svg,#frame{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+#board>svg{z-index:1}
+#sw,.pc{position:absolute;z-index:3;transform:translate(-50%,-50%)}
+#sw{background:#172942;border:2px solid #fff;border-radius:12px;box-shadow:0 5px 15px #1232;left:50%;top:50%;color:white;font:bold 12px monospace;text-align:center;padding:11px 14px}
+#sw div{display:flex;gap:5px;margin-top:7px;justify-content:center}#sw i{width:10px;height:7px;border:1px solid #809abc;background:#334966;border-radius:1px}
+.pc{display:grid;place-items:center;width:clamp(60px,8.7vw,96px);aspect-ratio:1;padding:7px 0;border:2px solid #fff;box-shadow:0 4px 13px #2334541a,0 1px 3px #2342;border-radius:15px;cursor:grab;touch-action:none;background:white;color:#2456d6}
+.pc[data-v="1"]{color:#03816b}
+.pc svg{width:48%;height:auto}.pc b{font:bold clamp(11px,1.25vw,14px) monospace;color:#15243b}
+.pc:active{cursor:grabbing}.live .pc{width:44px;pointer-events:none;aspect-ratio:1;border-radius:50%;opacity:1;padding:0;box-shadow:0 0 0 3px currentColor}
+.live .pc svg{display:none}.live .pc b{font-size:13px}.live .pc[hidden], [hidden]{display:none!important}
+#hint{padding:16px 20px;line-height:1.65;font-size:14px;color:#40536a}
+aside{background:#142336;color:white;display:flex;flex-direction:column;padding:25px;gap:17px}
+aside small{color:#9cbdfd}h2{margin:6px 0 0;font-size:23px;line-height:1.5}aside p{color:#bbc9de;font-size:14px}
+.check{border-bottom:1px solid #ffffff20;padding:12px 0;font-size:14px}.check b{font:600 15px monospace}
+.yes{color:#79e4bf}.no{color:#ffc698}
+#verify{background:#b9f479;color:#142336;font-size:16px;border:none;padding:13px 0;margin-top:auto}
+#reset{background:none;border:0;color:#b7c4d5;padding:1px}
+#feedback{min-height:48px}footer{font-size:13px;color:#6d7989;display:flex;justify-content:space-between;margin:20px 0 34px;gap:15px;flex-wrap:wrap}
+#sheet{display:none}svg{display:block}
+@media(max-width:930px){main{grid-template-columns:1fr}aside{gap:12px}#feedback{min-height:auto}.head{flex-wrap:wrap;margin:23px 0 16px}}
+@media(max-width:620px){.logo span{display:none}.sub{padding:12px 14px}#board{aspect-ratio:1.22}.zone{font-size:11px}#sw{font-size:10px;padding:9px}h2{font-size:20px}aside{padding:18px}.tabs{width:100%}.tabs button{flex:1}header .wrap{height:60px}#hint{font-size:13px;padding:12px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{body{background:white}header,body>.wrap,video{display:none!important}#sheet{display:block;color:black}#sheet p{color:black;font-size:11pt}#prints{display:flex;flex-wrap:wrap;gap:8mm;margin-top:10mm}.paper{width:84mm;height:92mm;text-align:center;font:bold 15pt monospace;border:1px dashed #aaa;padding:8mm}.paper svg{margin:0 auto 4mm;width:64mm;height:64mm}}
+</style></head><body>
+<header><div class="wrap"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#2553d5"/><path d="M8 24V9L26 15 8 24M8 9L18 18" fill="none" stroke="white" stroke-width="2"/><g fill="white"><circle cx="8" cy="9" r="3"/><circle cx="26" cy="15" r="3"/><circle cx="8" cy="24" r="3"/></g></svg>PaperNet <span>NETWORK LAB</span></div><button id="print">打印设备卡 ↗</button></div></header>
+<div class="wrap">
+<div class="head"><div><small>LAB 01 &nbsp; / &nbsp; VLAN</small><h1>谁能收到我的消息？</h1><p>一台交换机，三台电脑。移动设备卡，改变端口所属的 VLAN。</p></div>
+<div class="tabs"><button id="virtual" aria-pressed="true">虚拟桌面</button><button id="cam" aria-pressed="false">开启摄像头</button></div></div>
+<main>
+<section class="work"><div class="sub"><b id="status">虚拟桌面</b><span id="count"></span></div>
+<div id="board"><canvas id="frame" hidden></canvas><div class="zone">VLAN 10</div><div class="zone right">VLAN 20</div>
+<svg id="lines" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+<div id="sw">SW–01<div><i></i><i></i><i></i></div></div></div>
+<div id="hint" role="status"></div></section>
+<aside><div><small id="level"></small><h2 id="goal"></h2></div><p>同组可以通信，跨组保持隔离。试着用最少的移动完成任务。</p>
+<div id="checks"></div><p id="feedback" aria-live="polite"></p><button id="verify">验证配置 →</button><button id="reset">重新开始</button></aside>
+</main>
+<footer><span>M0　仅模拟二层 VLAN 隔离，无跨 VLAN 路由。</span><span>图像只在本机处理，不保存、不上传。</span></footer>
+</div><video id="feed" muted playsinline hidden></video>
+<section id="sheet"><h1>PaperNet &nbsp; / &nbsp; VLAN</h1><p>沿虚线剪开。保留黑框外的白边。将三张卡平放在光线均匀的桌面上，用后置摄像头俯拍。<br>第一题建议把 A、C 放在画面左侧，B 放在右侧。请让每张卡完整入镜，避免遮挡。</p><div id="prints"></div></section>
+<script>
+// Each bit is one access port: 0 = VLAN 10, 1 = VLAN 20.
+// Only a single layer-2 switch; no routing, IP simulation or real network traffic.
+                                    
+const pairs       =[[0,1],[0,2],[1,2]]
+function segment(state       ,i       )        {return (state>>i)&1}
+function links(state       )          {
+  return pairs.map(([a,b])=>segment(state,a)===segment(state,b))
+}
+function solved(state       ,targetPair       )        {
+  return links(state).every((joined,i)=>joined===(i===targetPair))
+}
+// Breadth-first search in the space of port assignments.
+function shortest(state       ,targetPair       )         {
+  const q                                =[{state,moves:[]}]
+  const seen=new Set([state])
+  for(const item of q){
+    if(solved(item.state,targetPair))return item.moves
+    for(let i=0;i<3;i++){
+      const next=item.state^(1<<i)
+      if(!seen.has(next)){
+        seen.add(next)
+        q.push({state:next,moves:[...item.moves,i]})
+      }
+    }
+  }
+  throw Error('no solution')
+}
+
+
+
+// Local, deliberately small marker family. A 6x6 black frame around 4x4 white bits.
+// Not an ArUco dictionary. No remote inference, image retention, or device access here.
+const codes=['1001010111000011','0100110110101001','1100001110010101']
+                           
+                                                      
+function cell(id       ,x       ,y       )         {
+  return x>0&&x<5&&y>0&&y<5&&codes[id][(y-1)*4+x-1]==='1'
+}
+function detect(frame                                                    )             {
+  const {width:w,height:h,data}=frame,n=w*h
+  const gray=new Uint8Array(n),black=new Uint8Array(n),queue=new Int32Array(n)
+  const hist=new Uint32Array(256)
+  let sum=0
+  for(let k=0;k<n;k++){
+    const v=(data[4*k]+2*data[4*k+1]+data[4*k+2])>>2
+    hist[v]++; gray[k]=v; sum+=v
+  }
+  // Otsu split. Reject very low contrast patches again at the cell sampling stage.
+  let cnt=0,s=0,best=0,cut=110
+  for(let v=0;v<255;v++){
+    cnt+=hist[v];s+=v*hist[v]
+    if(cnt===0||cnt===n)continue
+    const score=(s*n-sum*cnt)**2/(cnt*(n-cnt))
+    if(score>best){best=score;cut=v}
+  }
+  for(let k=0;k<n;k++)black[k]=Number(gray[k]<=cut)
+  const hits             =[null,null,null]
+  for(let k=0;k<n;k++){
+    if(!black[k])continue
+    let head=0,tail=1,edge=false
+    queue[0]=k;black[k]=0
+    while(head<tail){
+      const p=queue[head++]
+      if(p<w||p>=n-w||p%w===0||p%w===w-1){edge=true;continue}
+      for(const d of [-1,1,w,-w]){
+        if(black[p+d]){black[p+d]=0;queue[tail++]=p+d}
+      }
+    }
+    if(edge||tail<350||tail>n*0.55)continue
+    // Farthest pair, then signed extrema about this diagonal.
+    function extreme(x       ,y       ,dx=0,dy=0)   {
+      let max=-Infinity,point={x:0,y:0}
+      for(let i=0;i<tail;i++){
+        const a=queue[i]%w,b=(queue[i]/w)|0
+        const score=dx||dy?(a-x)*dx+(b-y)*dy:(a-x)**2+(b-y)**2
+        if(score>max){max=score;point={x:a,y:b}}
+      }
+      return point
+    }
+    const a=extreme(k%w,(k/w)|0),c=extreme(a.x,a.y)
+    const b=extreme(a.x,a.y,c.y-a.y,a.x-c.x),d=extreme(a.x,a.y,a.y-c.y,c.x-a.x)
+    const pts=[a,b,c,d]
+    const side=pts.map((p,i)=>Math.hypot(p.x-pts[(i+1)%4].x,p.y-pts[(i+1)%4].y))
+    const m=Math.min(...side),M=Math.max(...side)
+    if(m<23||M>2.3*m||tail<M*m*.28)continue
+    // Unit square to camera quadrilateral, projective interpolation.
+    const ex=b.x-c.x,ey=b.y-c.y,fx=d.x-c.x,fy=d.y-c.y,
+      gx=a.x-b.x+c.x-d.x,gy=a.y-b.y+c.y-d.y,det=ex*fy-ey*fx
+    if(Math.abs(det)<100)continue
+    const u=(gx*fy-gy*fx)/det,v=(ex*gy-ey*gx)/det
+    function project(i       ,j       )    {
+      const t=i/6,r=j/6,z=1+t*u+r*v
+      return {x:(a.x*(1-t-r)+t*b.x*(1+u)+r*d.x*(1+v))/z,
+              y:(a.y*(1-t-r)+t*b.y*(1+u)+r*d.y*(1+v))/z}
+    }
+    for(const bilinear of [false,true]){
+    const vals         =[]
+    for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+      const r=(x+.5)/6,t=(y+.5)/6
+      const p=bilinear?{x:a.x*(1-r)*(1-t)+b.x*r*(1-t)+c.x*r*t+d.x*t*(1-r),y:a.y*(1-r)*(1-t)+b.y*r*(1-t)+c.y*r*t+d.y*t*(1-r)}:project(x+.5,y+.5),j=Math.round(p.y)*w+Math.round(p.x)
+      vals.push((gray[j]*2+gray[j+1]+gray[j-1]+gray[j+w]+gray[j-w])/6)
+    }
+    if(Math.max(...vals)-Math.min(...vals)<50)continue
+    const thresh=(Math.max(...vals)+Math.min(...vals))/2
+    for(let id=0;id<3;id++)for(let r=0;r<4;r++){
+      let errors=0
+      for(let i=0;i<36&&errors<2;i++){
+        let x=i%6,y=(i/6)|0
+        for(let j=0;j<r;j++) [x,y]=[5-y,x]
+        if((vals[y*6+x]>thresh)!==cell(id,i%6,(i/6)|0))errors++
+      }
+      const prev=hits[id]
+      if(errors>1||prev&&prev.errors<=errors)continue
+      const p={x:(a.x+b.x+c.x+d.x)/4,y:(a.y+b.y+c.y+d.y)/4},j=pts[r],l=pts[(r+1)%4]
+      hits[id]={x:p.x/w,y:p.y/h,angle:Math.atan2(l.y-j.y,l.x-j.x),side:m,errors}
+    }
+  }
+  }
+  return hits
+}
+
+
+
+
+'use strict'
+const $=id=>document.getElementById(id)
+const names='ABC',board=$('board'),frame=$('frame'),feed=$('feed')
+const ctx=frame.getContext('2d',{willReadFrequently:true})
+let state=2,level=0,moves=0,passed=false,stream=null,token=0,ready=true,startCost=1,drag=null
+let pos=[],streak=[],sideCount=[],prevTime=0,hold=[]
+const instructions='拖动电脑到虚线另一侧，或点一下电脑切换分组。虚线两侧代表两组交换机端口。'
+const cards=[0,1,2].map(i=>{
+ const card=document.createElement('button')
+ card.className='pc'
+ card.innerHTML='<svg viewBox="0 0 50 42" fill="none" stroke="currentColor" stroke-width="3.3"><rect x="3" y="3" width="44" height="29" rx="4"/><path d="M25 32v7m-10 0h20"/></svg><b>PC '+names[i]+'</b>'
+ board.append(card)
+ card.onpointerdown=e=>{
+   if(stream||drag||!e.isPrimary||e.button!==0)return
+   drag={i,x:e.clientX,y:e.clientY,origin:{...pos[i]},moved:false}
+   card.setPointerCapture(e.pointerId)
+ }
+ card.onpointermove=e=>{
+   if(drag?.i!==i||stream||!e.isPrimary)return
+   const box=board.getBoundingClientRect()
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true
+   if(!drag.moved)return
+   pos[i]={x:Math.min(.89,Math.max(.11,drag.origin.x+(e.clientX-drag.x)/box.width)),y:Math.min(.84,Math.max(.21,drag.origin.y+(e.clientY-drag.y)/box.height))}
+   draw()
+ }
+ card.onpointerup=e=>{
+   if(drag?.i!==i||stream||!e.isPrimary)return
+   const dest=drag.moved?Number(pos[i].x>=.5):1-segment(state,i)
+   drag=null;place(i,dest)
+ }
+ card.onlostpointercapture=()=>{if(drag?.i===i){pos[i]=drag.origin;drag=null;draw()}}
+ card.onclick=e=>{if(!stream&&e.detail===0)place(i,1-segment(state,i))}
+ let svg='<svg viewBox="0 0 6 6" shape-rendering="crispEdges"><rect width="6" height="6" fill="black"/>'
+ for(let y=0;y<6;y++)for(let x=0;x<6;x++)if(cell(i,x,y))svg+='<rect fill="white" x="'+x+'" y="'+y+'" width="1" height="1"/>'
+ $('prints').insertAdjacentHTML('beforeend','<div class="paper">'+svg+'</svg>PC '+names[i]+'</div>')
+ return card
+})
+function invalidate(){
+ passed=false
+ $('feedback').textContent='先判断哪两台电脑能互通，再验证你的选择。'
+ $('feedback').className=''
+}
+function place(i,v){
+ if(v!==segment(state,i)){state^=1<<i;moves++;invalidate()}
+ pos[i].x=v?.77:.23
+ const others=pos.filter((_,j)=>j!==i&&segment(state,j)===v)
+ pos[i].y=[.28,.53,.78].sort((a,b)=>Math.abs(a-pos[i].y)-Math.abs(b-pos[i].y)).find(y=>others.every(o=>Math.abs(o.y-y)>.19))??.78
+ draw()
+}
+function draw(){
+ let wires=''
+ cards.forEach((el,i)=>{
+   const {x,y}=pos[i],v=segment(state,i)
+   const tracked=!stream||streak[i]>=3
+   el.hidden=!tracked;el.disabled=!!stream
+   el.style.left=x*100+'%';el.style.top=y*100+'%';el.dataset.v=v
+   el.setAttribute('aria-label','电脑 '+names[i]+'，VLAN '+(v?20:10)+'，切换分组')
+   if(!tracked)return
+   const color=v?'#0c967c':'#416cec'
+   const d='M500 300 Q'+(x*1000)+' 300 '+x*1000+' '+y*600
+   wires+='<path d="'+d+'" stroke="'+color+'" stroke-width="4" fill="none" vector-effect="non-scaling-stroke"/><circle r="7" fill="white" stroke="'+color+'" stroke-width="3"><animateMotion path="'+d+'" dur="2.5s" repeatCount="indefinite"/></circle>'
+ })
+ if(wires!==draw.last){$('lines').innerHTML=wires;draw.last=wires}
+ const joined=links(state)
+ $('level').textContent='CHALLENGE  0'+(level+1)+' / 03'
+ $('goal').textContent=names[pairs[level][0]]+'、'+names[pairs[level][1]]+' 互通，隔离 '+names[3-pairs[level][0]-pairs[level][1]]
+ $('checks').innerHTML=pairs.map(([a,b],i)=>'<div class="row check"><b>'+names[a]+' ↔ '+names[b]+'</b><span class="'+(!ready?'':joined[i]===(i===level)?'yes':'no')+'">'+(!ready?'待确认':(joined[i]===(i===level)?'✓ ':'× ')+(joined[i]?'互通':'隔离'))+'</span></div>').join('')
+ $('count').textContent=ready?'已移动 '+moves+' 次 · 最少 '+startCost+' 次':'等待稳定识别'
+ $('status').textContent=stream?'已识别 '+streak.filter(x=>x>=3).length+' / 3 张':'虚拟桌面'
+ $('verify').disabled=!ready
+ $('verify').textContent=passed?(level===2?'再玩一轮 ↻':'下一题 →'):'验证配置 →'
+}
+function reset(){
+ drag=null;state=[2,4,2][level];moves=0;ready=!stream
+ startCost=stream?null:shortest(state,level).length
+ pos=[0,1,2].map(i=>({x:segment(state,i) ? .77 : .23,y:.53}))
+ // Keep the upper and lower slots deterministic, even when all three cards move.
+ let left=0;pos.forEach(p=>{if(p.x<.5)p.y=left++ ? .78 : .28})
+ streak=[0,0,0];sideCount=[0,0,0];hold=[0,0,0]
+ invalidate();$('hint').textContent=stream?'让三张卡完整入镜并远离中线。画面左侧为 VLAN 10，右侧为 VLAN 20。':instructions
+ draw()
+}
+$('verify').onclick=()=>{
+ if(!ready)return
+ if(passed){level=(level+1)%3;reset();return}
+ const path=shortest(state,level)
+ passed=!path.length
+ $('feedback').className=passed?'yes':'no'
+ $('feedback').textContent=passed?
+ (moves===startCost?'最少步数达成！':'验证通过！')+' 同一 VLAN 的两台电脑可以互通，第三台已隔离。':
+ '还差一步。试着把 '+names[path[0]]+' 移到 VLAN '+(segment(state,path[0])?10:20)+'，再看三组关系。'
+ draw()
+}
+$('reset').onclick=reset
+$('print').onclick=()=>window.print()
+function endCamera(message){
+ token++
+ if(stream)stream.getTracks().forEach(t=>t.stop())
+ stream=null;feed.srcObject=null
+ frame.hidden=true;frame.width=1;board.classList.remove('live')
+ board.style.aspectRatio=''
+ $('cam').disabled=false;$('cam').textContent='开启摄像头'
+ $('virtual').setAttribute('aria-pressed','true');$('cam').setAttribute('aria-pressed','false')
+ reset()
+ if(message)$('hint').textContent=message
+}
+$('virtual').onclick=()=>endCamera()
+window.addEventListener('pagehide',()=>endCamera())
+function capture(time,id){
+ if(!stream||id!==token)return
+ if(feed.readyState>=2&&time-prevTime>80){
+   prevTime=time
+   ctx.drawImage(feed,0,0,frame.width,frame.height)
+   const points=detect(ctx.getImageData(0,0,frame.width,frame.height))
+   let updated=false
+   points.forEach((p,i)=>{
+     if(!p){
+       if(++hold[i]>2)streak[i]=0
+       sideCount[i]=0;return
+     }
+     hold[i]=0
+     const alpha=streak[i] ? .55 : 1
+     pos[i]={x:pos[i].x*(1-alpha)+p.x*alpha,y:pos[i].y*(1-alpha)+p.y*alpha}
+     streak[i]++
+     if(Math.abs(p.x-.5)<.04){sideCount[i]=0;return}
+     const side=Number(p.x>.5)
+     if(segment(state,i)!==side){
+       if(++sideCount[i]>=3){state^=1<<i;if(startCost!==null)moves++;sideCount[i]=0;updated=true}
+     }else sideCount[i]=0
+   })
+   ready=streak.every((v,i)=>v>=3&&hold[i]===0&&sideCount[i]===0&&Math.abs(pos[i].x-.5)>=.04)
+   if(startCost===null&&ready){startCost=shortest(state,level).length;moves=0}
+   if(updated)invalidate()
+   draw()
+ }
+ requestAnimationFrame(t=>capture(t,id))
+}
+$('cam').onclick=async()=>{
+ if(stream){endCamera();return}
+ const id=++token
+ $('cam').disabled=true
+ $('hint').textContent='等待相机权限。请准备好三张设备卡。'
+ try{
+   if(!navigator.mediaDevices?.getUserMedia)throw Error('no camera')
+   const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:720}}})
+   if(id!==token){media.getTracks().forEach(t=>t.stop());return}
+   stream=media;feed.srcObject=media;await feed.play()
+   if(id!==token)return
+   stream.getVideoTracks()[0].onended=()=>{if(token===id)endCamera('摄像头已断开，可以使用虚拟桌面。')}
+   frame.width=Math.min(640,feed.videoWidth);frame.height=Math.round(frame.width*feed.videoHeight/feed.videoWidth)
+   board.style.aspectRatio=frame.width+'/'+frame.height
+   frame.hidden=false;board.classList.add('live')
+   $('cam').disabled=false;$('cam').textContent='关闭摄像头'
+   $('virtual').setAttribute('aria-pressed','false');$('cam').setAttribute('aria-pressed','true')
+   reset();startCost=null;capture(performance.now(),id)
+ }catch(err){if(id===token)endCamera('暂时无法使用相机。请检查浏览器授权，或在 HTTPS / localhost 打开。虚拟桌面仍可用。')}
+}
+reset()
+
+
+
+</script></body></html>

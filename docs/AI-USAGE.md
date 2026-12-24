@@ -1,0 +1,23 @@
+# AI assistance record · 0.3.0
+
+## 2026-12-24 · 0.3.0
+
+Codex added a full-screen lesson view, responsive layout changes and camera recovery prompts. It changed frame freshness checks, tested synthetic camera interruptions and repeated switching, and updated the offline build, tests and documentation. The short video is the earlier 0.2.0 walkthrough. No real camera, classroom or student evaluation is implied. Student review is pending.
+
+## 0.2.0
+
+## What was used
+
+The student selected the educational problem, asked for a solo project and requested implementation with Codex. ChatGPT and Codex helped develop the earlier M0 prototype, plan and visual direction. The original handoff and source are retained under `baseline/PaperNet-M0`.
+
+For this iteration Codex wrote the React and TypeScript app, adapted the marker detector, implemented local thresholding, the puzzle engine, the event playback and the user interface. It created the procedural computer models, bilingual copy, printable sheet, test fixtures, automated checks, documentation and draft submission materials. The preview video is an automated browser walkthrough of the running virtual app with a cursor indicator. No camera footage or participant responses were generated.
+
+## Evidence and open checks
+
+- Automated checks were executed by Codex. See [TEST-REPORT.md](TEST-REPORT.md). They do not establish student understanding, classroom efficacy or real-device accuracy.
+- Student review is pending. Reproduce the two first-puzzle outcomes. Read the tests and explain the pairwise checks, the unit-cost BFS and the camera stabilization rules. Record any edits, dates and retests here.
+- No external upload to a public repository, judging service or public video site was performed. Review the wording against the work actually submitted.
+
+## Draft disclosure for review
+
+“ChatGPT and Codex assisted with planning, prototyping, implementation, testing, visuals and documentation. The app uses deterministic network rules and browser-side marker recognition. The automated tests include synthetic images and camera streams. Real-world trials and my own review are reported separately.”

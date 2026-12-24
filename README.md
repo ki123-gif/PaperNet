@@ -1,2 +1,73 @@
-# PaperNet
-a papernet
+# PaperNet · VLAN Lab · 0.3.0
+
+**Predict a broadcast, change the network, and explain what changed.** PaperNet is a small learning tool for students who have access to a browser but may not have a managed switch. Drag a virtual PC or move a printed marker on a desk. A card’s position selects the VLAN assigned to a simulated access port.
+
+[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Demo video](release/PaperNet-Demo.mp4) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+
+![The working browser app with the initial prediction hidden](docs/desktop.png)
+
+## Try it in 30 seconds
+
+1. Open the downloaded `release/PaperNet-Lab.html` in a desktop browser. No installation, sign-in or camera is needed. The language toggle switches between English and Chinese.
+2. Predict who receives PC A’s broadcast. Press **Send broadcast**. Watch the switch check each port. Compare your answer with the actual recipients.
+3. Select **Try the challenge**. Make A and B reachable while keeping C separate. Drag or tap a PC to move it. With a keyboard, Tab to a PC and press the arrow keys or Enter.
+4. Press **Check network**. You can undo a virtual move, request a hint, reset the puzzle, or send another broadcast while editing.
+
+Use the four-corners button below the desk for a larger view. The current answer, puzzle and moves are preserved. Use the same button to exit or press Escape. Browsers that block full screen expand the lesson inside the page.
+
+### Check your explanation
+
+A and C begin in VLAN 10. B is in VLAN 20. Only C receives A’s first broadcast. Moving B to VLAN 10 connects A to B, but now C can receive their broadcasts too. Undo that move. Moving A to VLAN 20 separates C while connecting A and B. One move is sufficient. Moving B first and then C also satisfies the goal in two moves.
+
+| Challenge | What is checked | Shortest solution |
+| --- | --- | --- |
+| First broadcast | Predict, observe, then meet all three pairwise requirements. Eighteen unsolved combinations from three targets and eight assignments. | One move for every starting puzzle |
+| Group five PCs | Make ABC and DE two separate groups. Twenty starting assignments selected from 32 possibilities. | Two moves. Try B and E in the first puzzle. |
+| Safe migration | Swap A and B while preserving their isolation on every step. The final VLAN numbers matter here. | Three moves. A to 30, B to 10, A to 20 is one solution. |
+
+The first two challenges accept an exchange of VLAN labels. The third enforces assigned destinations. The two advanced challenges are virtual. One press of **Undo** removes the last virtual move from the scored path. **Reset** starts the current puzzle over.
+
+| A common mistake | Verified one-move solution |
+| --- | --- |
+| ![All three computers are connected](docs/three-connected.png) | ![One-move solution](docs/one-move.png) |
+
+## Camera lab · experimental
+
+Print the supplied A4 sheet at actual size and keep the white borders. Use a local server on the same device or an HTTPS page. Select **Camera lab** and allow video. The first puzzle expects A and C on the left and B on the right in the camera image. Hold still until all three are detected. Predict first, then move a card during the editing step. Only the three-PC lesson uses camera input. Switching to the camera from an advanced exercise opens the first lesson on successful permission.
+
+Only the language preference uses local storage. Frames are processed in the browser. There is no backend, microphone request, frame upload or recording in the app. Switching back to the virtual desk stops the stream and keeps the current three-PC configuration. Real lighting and print reliability still require a physical trial. See [现场记录表](docs/FIELD-TEST.md).
+
+If the stream stalls for over 450 ms, checking pauses. Put the cards back in the last confirmed groups and wait for three stable samples before moving again. Loss of a single card during normal tracking locks checking until it reappears. If startup hangs for six seconds after permission, PaperNet releases the track. A disconnected camera returns you to the virtual desk. You can cancel a pending request by selecting **Virtual desk**.
+
+## Build from source
+
+Use a recent Node.js with native TypeScript support for the test scripts. Tested with Node 26.12.1 and npm 11.20.0 on Windows. Run from the extracted project root. On Windows PowerShell, use `npm.cmd` or `npx.cmd` if script execution is restricted.
+
+```sh
+cd app
+npm ci
+npm run dev
+```
+
+Open the localhost URL shown by Vite. For tests and a self-contained build, use a second terminal in `app`.
+
+```sh
+npm test
+npm run test:light
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
+
+For an additional Firefox run, use `npx playwright install firefox` and then `npx playwright test --browser=firefox` after building. The camera tests use synthetic marker streams and never need a physical camera.
+
+`npm run build` type-checks and bundles the app, then includes notices for the runtime dependencies. The output is `app/dist/index.html`. The browser tests rebuild it before opening it. The lockfile includes npm mirror URLs. Network access is needed to install dependencies on a new computer.
+
+## How it works
+
+- **Input.** Pointer, touch, keyboard and camera input become requests to change one port. The three 6×6 markers use a custom dictionary. The detector checks candidate quadrilaterals and samples their cells. A center dead zone and three consecutive samples guard against repeated moves.
+- **Rules.** `app/src/engine.ts` evaluates pairs, generates the puzzle sequence with a fixed seed, validates changes and runs breadth-first search. Each legal action costs one. Searching in increasing path length yields a minimum, even if several solutions exist.
+- **Feedback.** The simulation takes a frozen snapshot. The switch receives a frame and evaluates the other ports. One ordered list of events drives the visual path, captions and answer. The order is slowed for teaching.
+- **Display.** `main.tsx` controls the bilingual interface. `board.tsx` renders the desk and SVG wires. `models.ts` renders reusable images once from original Three.js geometry. CSS icons are available without WebGL. [Mobile screenshot](docs/mobile.png)
+- **Scope.** A single layer 2 switch, working links, access ports and no inter-VLAN routing. Moving a real PC does not reconfigure a switch. PaperNet does not run ping, change real equipment, model routing or provide calibrated 3D pose tracking.
+
+The original M0 source and tests remain in [baseline/PaperNet-M0](baseline/PaperNet-M0). [Current status](STATUS.md), [AI assistance](docs/AI-USAGE.md) and [credits](docs/CREDITS.md) describe this build.

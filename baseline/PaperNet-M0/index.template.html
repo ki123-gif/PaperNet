@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperNet · 分组实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#182437;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid #e1e5ea}
+.wrap{width:min(1150px,93%);margin:auto}
+header .wrap,.row,.tabs,.logo,.sub,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:74px}.logo{font:bold 24px Arial;letter-spacing:-1px}.logo span{font:12px monospace;color:#66728a;letter-spacing:1px;border-left:1px solid #cad2df;padding-left:14px}
+button{font:inherit;font-weight:600;font-size:14px;color:inherit;background:white;border:1px solid #d8dfe6;border-radius:10px;padding:9px 15px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.96)}button:focus-visible{outline:3px solid #4679ee;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.head{margin:40px 0 24px;align-items:end}h1{font-size:clamp(26px,3vw,37px);line-height:1.2;letter-spacing:-1.2px;margin:8px 0}
+small,.mono{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.35px;color:#315ec7}
+p{margin:0;color:#596983}.tabs{background:#e6e9ef;padding:4px;border-radius:13px;gap:3px;flex-shrink:0}
+.tabs button{border:none;background:none;color:#606d80;padding:8px 18px}.tabs button[aria-pressed=true]{background:white;color:#152842;box-shadow:0 1px 4px #27395620}
+main{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.work,aside{border-radius:20px;overflow:hidden;background:white;border:1px solid #e0e5eb}
+.sub{padding:15px 20px;font-size:14px}.sub span{font:13px monospace;color:#546579}
+#board{position:relative;isolation:isolate;touch-action:none;user-select:none;aspect-ratio:1.66;overflow:hidden;background:linear-gradient(90deg,#e7eeff 50%,#e1f5ee 50%)}
+#board:before{content:"";position:absolute;inset:0;background:radial-gradient(#3d5c8e24 1px,transparent 1px) 0 0 / 18px 18px}
+#board:after{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px dashed #8797a3;z-index:-1}
+#board.live:after{z-index:0;border-color:white}
+.zone{position:absolute;top:5%;color:#2955cd;font:bold 14px monospace;letter-spacing:1px;left:4%;z-index:2}.zone.right{left:auto;right:4%;color:#08715d}
+.live .zone{background:#fffe;border-radius:4px;padding:4px}
+#board>svg,#frame{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+#board>svg{z-index:1}
+#sw,.pc{position:absolute;z-index:3;transform:translate(-50%,-50%)}
+#sw{background:#172942;border:2px solid #fff;border-radius:12px;box-shadow:0 5px 15px #1232;left:50%;top:50%;color:white;font:bold 12px monospace;text-align:center;padding:11px 14px}
+#sw div{display:flex;gap:5px;margin-top:7px;justify-content:center}#sw i{width:10px;height:7px;border:1px solid #809abc;background:#334966;border-radius:1px}
+.pc{display:grid;place-items:center;width:clamp(60px,8.7vw,96px);aspect-ratio:1;padding:7px 0;border:2px solid #fff;box-shadow:0 4px 13px #2334541a,0 1px 3px #2342;border-radius:15px;cursor:grab;touch-action:none;background:white;color:#2456d6}
+.pc[data-v="1"]{color:#03816b}
+.pc svg{width:48%;height:auto}.pc b{font:bold clamp(11px,1.25vw,14px) monospace;color:#15243b}
+.pc:active{cursor:grabbing}.live .pc{width:44px;pointer-events:none;aspect-ratio:1;border-radius:50%;opacity:1;padding:0;box-shadow:0 0 0 3px currentColor}
+.live .pc svg{display:none}.live .pc b{font-size:13px}.live .pc[hidden], [hidden]{display:none!important}
+#hint{padding:16px 20px;line-height:1.65;font-size:14px;color:#40536a}
+aside{background:#142336;color:white;display:flex;flex-direction:column;padding:25px;gap:17px}
+aside small{color:#9cbdfd}h2{margin:6px 0 0;font-size:23px;line-height:1.5}aside p{color:#bbc9de;font-size:14px}
+.check{border-bottom:1px solid #ffffff20;padding:12px 0;font-size:14px}.check b{font:600 15px monospace}
+.yes{color:#79e4bf}.no{color:#ffc698}
+#verify{background:#b9f479;color:#142336;font-size:16px;border:none;padding:13px 0;margin-top:auto}
+#reset{background:none;border:0;color:#b7c4d5;padding:1px}
+#feedback{min-height:48px}footer{font-size:13px;color:#6d7989;display:flex;justify-content:space-between;margin:20px 0 34px;gap:15px;flex-wrap:wrap}
+#sheet{display:none}svg{display:block}
+@media(max-width:930px){main{grid-template-columns:1fr}aside{gap:12px}#feedback{min-height:auto}.head{flex-wrap:wrap;margin:23px 0 16px}}
+@media(max-width:620px){.logo span{display:none}.sub{padding:12px 14px}#board{aspect-ratio:1.22}.zone{font-size:11px}#sw{font-size:10px;padding:9px}h2{font-size:20px}aside{padding:18px}.tabs{width:100%}.tabs button{flex:1}header .wrap{height:60px}#hint{font-size:13px;padding:12px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{body{background:white}header,body>.wrap,video{display:none!important}#sheet{display:block;color:black}#sheet p{color:black;font-size:11pt}#prints{display:flex;flex-wrap:wrap;gap:8mm;margin-top:10mm}.paper{width:84mm;height:92mm;text-align:center;font:bold 15pt monospace;border:1px dashed #aaa;padding:8mm}.paper svg{margin:0 auto 4mm;width:64mm;height:64mm}}
+</style></head><body>
+<header><div class="wrap"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#2553d5"/><path d="M8 24V9L26 15 8 24M8 9L18 18" fill="none" stroke="white" stroke-width="2"/><g fill="white"><circle cx="8" cy="9" r="3"/><circle cx="26" cy="15" r="3"/><circle cx="8" cy="24" r="3"/></g></svg>PaperNet <span>NETWORK LAB</span></div><button id="print">打印设备卡 ↗</button></div></header>
+<div class="wrap">
+<div class="head"><div><small>LAB 01 &nbsp; / &nbsp; VLAN</small><h1>谁能收到我的消息？</h1><p>一台交换机，三台电脑。移动设备卡，改变端口所属的 VLAN。</p></div>
+<div class="tabs"><button id="virtual" aria-pressed="true">虚拟桌面</button><button id="cam" aria-pressed="false">开启摄像头</button></div></div>
+<main>
+<section class="work"><div class="sub"><b id="status">虚拟桌面</b><span id="count"></span></div>
+<div id="board"><canvas id="frame" hidden></canvas><div class="zone">VLAN 10</div><div class="zone right">VLAN 20</div>
+<svg id="lines" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+<div id="sw">SW–01<div><i></i><i></i><i></i></div></div></div>
+<div id="hint" role="status"></div></section>
+<aside><div><small id="level"></small><h2 id="goal"></h2></div><p>同组可以通信，跨组保持隔离。试着用最少的移动完成任务。</p>
+<div id="checks"></div><p id="feedback" aria-live="polite"></p><button id="verify">验证配置 →</button><button id="reset">重新开始</button></aside>
+</main>
+<footer><span>M0　仅模拟二层 VLAN 隔离，无跨 VLAN 路由。</span><span>图像只在本机处理，不保存、不上传。</span></footer>
+</div><video id="feed" muted playsinline hidden></video>
+<section id="sheet"><h1>PaperNet &nbsp; / &nbsp; VLAN</h1><p>沿虚线剪开。保留黑框外的白边。将三张卡平放在光线均匀的桌面上，用后置摄像头俯拍。<br>第一题建议把 A、C 放在画面左侧，B 放在右侧。请让每张卡完整入镜，避免遮挡。</p><div id="prints"></div></section>
+<script>
+/*APP*/
+</script></body></html>

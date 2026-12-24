@@ -1,0 +1,14 @@
+**/node_modules/
+**/dist/
+**/test-results/
+**/playwright-report/
+.env*
+*.local
+*.log
+.DS_Store
+
+# Local planning, handoff notes and submission drafts
+/PaperNet-Plan.md
+/baseline/PaperNet-M0/PaperNet-Plan.md
+/baseline/PaperNet-M0/README.md
+/release/SUBMISSION-DRAFT.md

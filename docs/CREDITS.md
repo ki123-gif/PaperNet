@@ -1,0 +1,7 @@
+# Sources and notices
+
+- Project input and visual direction came from the PaperNet M0 handoff, its execution brief and the supplied reference. The product screenshots are captures of the implemented app.
+- Computer cases, vents, keyboards and screens are built in code from geometry. PaperNet uses a custom SVG mark, native CSS, SVG and system fonts. The printed card patterns come from the M0 vocabulary. No external photograph, music, hosted font or downloaded 3D model is used in the application.
+- Runtime dependencies include React, React DOM, Scheduler and Three.js including RoundedBoxGeometry. Their installed licenses are embedded in the built HTML by `app/tools/notices.mjs`.
+- Development tools include TypeScript, Vite, vite-plugin-singlefile, Vitest, Playwright, Chromium and Prettier. The PDF was generated from the application's print CSS in Chromium. Poppler was used for the PDF check. FFmpeg encoded the silent virtual walkthrough. The version lock for the application is `app/package-lock.json`.
+- The project owner has not selected a distribution license for the original project code. The attribution above describes third-party components. Check permissions, AI disclosures and the final file list before public release.
