@@ -1,10 +1,22 @@
-# PaperNet · VLAN Lab · 0.4.0
+# PaperNet · VLAN Lab · 0.5.0
 
 **Predict a broadcast, change the network, and explain what changed.** PaperNet is a small learning tool for students who have access to a browser but may not have a managed switch. Drag a virtual PC or move a printed marker on a desk. A card’s position selects the VLAN assigned to a simulated access port.
 
-[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Virtual demo](release/PaperNet-Walkthrough.mp4) · [English captions](release/PaperNet-Walkthrough.en.srt) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Virtual demo · v0.4.0](release/PaperNet-Walkthrough.mp4) · [English captions](release/PaperNet-Walkthrough.en.srt) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
 
 ![The working browser app with the initial prediction hidden](docs/desktop.png)
+
+## Optional self-check
+
+To start without seeing the lab's rule or an example, open [PaperNet-Self-Check.html](release/PaperNet-Self-Check.html) with `PaperNet-Lab.html` in the same folder. A fresh browser page at `index.html#self-check` also works with a local server. From the ordinary lab, select **Self-check** (the clipboard on narrow screens). Entering stops any camera stream. Leaving restores the previous virtual puzzle.
+
+1. Choose I → II or II → I. Predict the receivers, choose a single port change and explain both decisions aloud.
+2. Solve at least one practice puzzle. For a classroom trial, plan ten minutes and record the actual time. Practice gives immediate feedback. The two assessed starting layouts are excluded from the 14 practice puzzles.
+3. Answer a different question. Both scores and explanations appear after the second submission. Only two correct decisions count as a fully correct question. A human observer can assess the spoken explanation separately.
+
+The app counts whole seconds while the page is visible. It keeps answers in memory until exit or refresh. **Save results as CSV** downloads one paired record without names, recordings or timestamps. With consent, a facilitator can place original exports in a private folder and run `npm run study:report -- ../work/trials` from `app` using Node 26. The report checks scores and prints aggregate counts and median times. Each file counts once, so check for repeated participants. See the [field protocol](docs/FIELD-TEST.md). No student outcomes have been measured.
+
+![The self-check introduction and choice of question order](docs/self-check.png)
 
 ## Try it in 30 seconds
 

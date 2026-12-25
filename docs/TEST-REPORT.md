@@ -1,4 +1,24 @@
-# 验收记录 · PaperNet v0.4.0
+# 验收记录 · PaperNet v0.5.0
+
+**2026-12-25 · Windows**　Node.js 26.12.1，npm 11.20.0，Vitest 4.1.12。浏览器自动选择的答案、示例得分和合成视频只用于软件测试。没有学生成绩或教学效果数据。
+
+| 范围 | 操作 | 实测结果 |
+| --- | --- | --- |
+| 迁移基线 | 根目录执行 `node baseline/PaperNet-M0/test.mjs` 和 `node baseline/PaperNet-M0/smoke.mjs` | 24 种逻辑组合，216/216 合成标记。三关、打印数量及无相机回退通过 |
+| 规则、计时和统计 | `app` 中执行 `npm test` | 16/16 通过。穷举两个题组各 12 种回答，每组仅一种全对。14 道练习均可一步完成，未包含两题初始布局。覆盖后台暂停、跨次整秒、两种题序、奇偶中位数、重复与异常输入 |
+| 类型与打包 | `npm run typecheck`，另在独立目录执行 `npm ci --prefer-offline --ignore-scripts --no-audit --no-fund`、`npm run build` 和 `npm test` | 安装 62 个包。更新本地汇总工具后重建复核，独立目录 16/16 通过，离线成品与构建文件 SHA-256 相同 |
+| 离线交互 | 构建后分别执行 `npx playwright test --browser=chromium` 和 `npx playwright test --browser=firefox` | Chromium 19/19，Firefox 19/19。含原三关回归及 4 项自测流程。覆盖键盘、模拟触摸、语言切换、禁用存储、取消退出、保留原题选择和延迟相机授权清理 |
+| 导出与读回 | 浏览器下载文件后检查表头及数据。另从离线入口自动走完两种题序，保存两份模拟 CSV，用 `npm run study:report` 对应的脚本读取 | 20 列，题序各一份，前测 1 条全对，后测 2 条全对，使用提示 1 条，符合预设。脚本操作不足一秒时显示 0 秒。未将模拟记录加入发布目录 |
+| 光照回归 | `npm run test:light` | 局部阈值四档均为 216/216，全局阈值依次为 216、187、155、109，分母均为 216 |
+| 离线与本机网址 | Chrome 159.0.8154.113 双击入口等价的文件导航，检查 localhost 入口及 `/PaperNet/#self-check` 刷新 | 两个入口均进入自测，未先出现规则。完整走通作答、练习、结果、退出。存储仅有 `pn-lang`，未观察到站外请求或未处理异常。原演示可播放，时长 150 秒 |
+
+最终 `release/PaperNet-Lab.html` 的 SHA-256 为 `C17575FA4AC2496004F7F327332A8226A81D6F467AB4C979F403AB457F59A0E9`。
+
+**界面证据**　已检查 Chrome 的 375、390、768、1360 和 1440 像素宽截图。另检查 Chromium 的 320 像素首页。查看 [自测入口](self-check.png)、[375 像素练习](self-check-mobile.png) 和 [模拟结果示例](self-check-example.png)。本轮未复测十分钟长视频，未使用真实相机、实体触屏或学生数据，未验证公网部署。
+
+---
+
+## 历史验收 · PaperNet v0.4.0
 
 **2026-12-24 · Windows**　Node.js 26.12.1，npm 11.20.0，Vitest 4.1.12，Playwright 1.66.1。以下为本机软件检查。未访问实体摄像头或学生数据。
 

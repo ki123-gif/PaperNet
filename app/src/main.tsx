@@ -19,14 +19,17 @@ import {
 } from './engine'
 import { Board } from './board'
 import { MoveReview } from './review'
+import { SelfCheck } from './SelfCheck'
 import { useLabCamera, PrintCards } from './camera'
 import { CameraMeter } from './meter'
 import { useFullscreen } from './fullscreen'
 import { models } from './models'
 import './style.css'
 import './review.css'
+import './study.css'
 
 const paths = {
+  study: 'M9 5H5v16h14V5h-4M9 3h6v4H9z M8 14l3 3 5-6',
   expand: 'M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5',
   shrink: 'M4 9h5V4 M20 9h-5V4 M4 15h5v5 M20 15h-5v5',
   monitor: 'M3 4h18v13H3z M8 21h8 M12 17v4',
@@ -80,6 +83,24 @@ function App() {
   const [round, setRound] = useState(0),
     [icons, setIcons] = useState<string[][] | null>(null)
   const [flat, setFlat] = useState(false)
+  const [checking, setChecking] = useState(() => location.hash === '#self-check')
+  const studyButton = useRef<HTMLButtonElement>(null)
+  function enterCheck() {
+    cam.stop()
+    cam.clear()
+    setChecking(true)
+  }
+  function leaveCheck() {
+    if (location.hash === '#self-check') {
+      try {
+        history.replaceState(null, '', location.href.split('#')[0])
+      } catch {
+        // Some file viewers restrict history. Returning to the lab still works.
+      }
+    }
+    setChecking(false)
+    requestAnimationFrame(() => studyButton.current?.focus())
+  }
   const dialog = useRef<HTMLDialogElement>(null)
   const index = lessons.indexOf(p.kind)
   const task = tr('Challenge', '挑战')
@@ -309,7 +330,7 @@ function App() {
             </svg>
             PaperNet
           </div>
-          <div className="toggle">
+          {!checking && <div className="toggle">
             <button
               data-id="virtual"
               aria-pressed={!cam.live}
@@ -342,29 +363,30 @@ function App() {
                   ? tr('Stop camera', '关闭相机')
                   : tr('Camera lab', '实体实验')}
             </button>
-          </div>
+          </div>}
           <div className="tools">
-            <button
+            {!checking && <button
               data-id="print"
               aria-label={tr('Print cards', '打印纸卡')}
               onClick={() => window.print()}
             >
               <I id="print" />
               <span>{tr('Print cards', '打印纸卡')}</span>
-            </button>
+            </button>}
             <button data-id="language" onClick={() => setZh(!zh)}>
               <I id="globe" />
               {zh ? 'EN' : '中文'}
             </button>
-            <button
+            {!checking && <button
               aria-label={tr('Instructions', '实验说明')}
               onClick={() => dialog.current?.showModal()}
             >
               <I id="help" />
-            </button>
+            </button>}
           </div>
         </div>
       </header>
+      {checking ? <SelfCheck zh={zh} icons={flat ? null : icons} onExit={leaveCheck} /> : <>
       <div className={'wrap content' + (expanded ? ' expanded' : '')}>
         <nav>
           {lessons.map((l, i) => (
@@ -379,6 +401,17 @@ function App() {
               <b>0{i + 1}</b> {titles[i]}
             </button>
           ))}
+          <button
+            className="study-entry"
+            data-id="self-check"
+            ref={studyButton}
+            disabled={playing}
+            aria-label={tr('Self-check', '自测')}
+            title={cam.live || cam.waiting ? tr('Stop camera and open self-check', '关闭相机并进入自测') : tr('Self-check', '自测')}
+            onClick={enterCheck}
+          >
+            <I id="study" /><span>{tr('Self-check', '自测')}</span>
+          </button>
         </nav>
         {(cam.error || cam.waiting) && (
           <div className="notice" role="status">
@@ -703,6 +736,7 @@ function App() {
           {tr('Got it', '知道了')}
         </button>
       </dialog>
+      </>}
       <PrintCards />
     </>
   )

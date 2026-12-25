@@ -1,4 +1,10 @@
-# AI assistance record · 0.4.0
+# AI assistance record · 0.5.0
+
+## 2026-12-25 · 0.5.0
+
+Codex implemented the two question orders, guided practice, foreground timers, delayed answer review, optional CSV export and the offline report tool. It used the two assessment examples from the development plan and the existing simulation rules. It wrote and ran unit tests and browser tests, checked screenshots, rebuilt from the lockfile, and exercised the report with synthetic exports. Test choices and times are automated examples. No classroom observations, camera footage or personal responses were collected.
+
+Student review is pending. Verify that only two correct decisions count as a correct question, explain why a connected third PC can violate isolation, and compare an exported row with the result screen. Before making any educational claims, conduct a voluntary trial and review the evidence with the [field protocol](FIELD-TEST.md). The existing walkthrough covers version 0.4.0.
 
 ## 2026-12-24 · 0.4.0
 
