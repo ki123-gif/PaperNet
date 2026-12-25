@@ -1,5 +1,9 @@
 # AI assistance record · 0.5.0
 
+## 2026-12-25 · Local stability checks and review package
+
+Codex added the ten-minute camera log, manual five-session release check, JSON reports, tests and a local packaging script. It checked the private draft against the current files, inspected browser screenshots and tested the extracted package under a local path. Camera streams were synthetic. No student responses, real camera recordings, thermal readings or hardware indicator observations were collected. The student should review the reports, run the physical procedure and verify the final submission copy.
+
 ## 2026-12-25 · Local field testing companion
 
 Codex built an operator-guided paper-card test, added offline JSON export and checked the UI with synthetic camera streams in Chromium and Firefox. It also assembled a local field kit using the published student build. No real camera, printed cards, volunteer responses or real-device measurements were used. Student review is pending. In particular, verify each physical movement, label the input source and check the printed dimensions independently.

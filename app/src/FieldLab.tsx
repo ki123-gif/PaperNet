@@ -5,6 +5,8 @@ import { cell } from './vision'
 import { PrintCards, useLabCamera } from './camera'
 import { init, puzzle, reduce, type Event, type Game } from './engine'
 import { advance, attempts, begin, canMiss, canRecord, covers, report, stillMs, type Run, type Sample } from './field'
+import { soakMinutes, minuteMs, soakReport, type FieldMode } from './field'
+import { CameraCycles, saveReport } from './CameraCycles'
 import './style.css'
 import './field.css'
 
@@ -28,13 +30,56 @@ function fieldGame(g: Game, e: Event) {
   return e.type === 'start' ? initial() : reduce(g, e)
 }
 
-function download(run: Run) {
-  const file = new Blob([JSON.stringify(report(run), null, 2)], { type: 'application/json' })
-  const link = document.createElement('a')
-  link.download = 'PaperNet-field.json'
-  link.href = URL.createObjectURL(file)
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+const clock = (s: number) => [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':')
+
+function SoakPanel({ run, current, seconds, restart }: {
+  run: Run; current: Sample; seconds: number; restart: () => void
+}) {
+  const r = soakReport(run)
+  const finished = run.stage === 'finished'
+  const remaining = Math.max(0, soakMinutes * minuteMs / 1000 - seconds)
+  const counts = r.total ?? {
+    samples: current.samples - run.start.samples, allThree: current.complete - run.start.complete,
+    moves: current.moves - run.start.moves,
+  }
+  const review = !!counts.moves || r.needsCoverageReview
+  const message = r.status === 'size' ? '画面尺寸发生变化，请固定设备方向后重测。'
+    : r.status === 'stopped' ? '已提前结束。完整分钟和已测总量均可导出。'
+    : r.status === 'gap' ? '缺少有效检测样本，无法确认连续运行。'
+    : '视频已中断或页面进入后台。请检查相机后重测。'
+  return <>
+    <div className="kicker"><b>连续运行</b><span>{finished ? '相机已关闭' : '第 ' + (r.minutes.length + 1) + ' 分钟'}</span></div>
+    <h1>{finished ? r.complete ? review ? '完成，需复查' : '已运行 10 分钟' : '长测未完成' : '保持纸卡静止'}</h1>
+    {!finished && <div className="field-time" role="timer">{clock(remaining)}</div>}
+    <div className="minute-strip" aria-label={'已记录 ' + r.minutes.length + ' 个完整分钟'}>
+      {Array.from({ length: soakMinutes }, (_, i) => {
+        const m = r.minutes[i]
+        return <span key={i} className={!m ? '' : m.moves || m.allThree < m.samples ? 'warn' : 'ok'}>
+          {i + 1}
+        </span>
+      })}
+    </div>
+    <p className="fine">{finished
+      ? !r.complete ? message : review ? '存在缺卡或移动，请核对逐分钟记录。' : '未检测到误移动。发热、卡顿等实际体验请另行记录。'
+      : '保持页面在前台，记录每分钟的检测情况。请另记发热和卡顿。'}</p>
+    <dl className="field-results">
+      <div><dt>已测时长</dt><dd>{clock(Math.floor(r.total?.seconds ?? seconds))}</dd></div>
+      <div><dt>三卡齐全 / 检测</dt><dd>{counts.allThree} / {counts.samples}</dd></div>
+      <div><dt>累计移动</dt><dd>{counts.moves} 步</dd></div>
+    </dl>
+    {r.minutes.length > 0 && <details className="minute-log">
+      <summary>逐分钟记录（{r.minutes.length}）</summary>
+      <table><thead><tr><th>分钟</th><th>齐全 / 检测</th><th>Hz</th><th>步数</th></tr></thead>
+        <tbody>{r.minutes.map((m, i) => <tr key={i}>
+          <th>{i + 1}</th><td>{m.allThree} / {m.samples}</td><td>{m.detectionHz}</td><td>{m.moves}</td>
+        </tr>)}</tbody>
+      </table>
+    </details>}
+    {finished && <div className="actions">
+      <button className="primary" data-id="export" onClick={() => saveReport('soak', r)}>导出长测 JSON</button>
+      <button className="field-text" data-id="restart" onClick={restart}>清除记录，重新准备</button>
+    </div>}
+  </>
 }
 
 function Result({ run, restart }: { run: Run; restart: () => void }) {
@@ -47,7 +92,7 @@ function Result({ run, restart }: { run: Run; restart: () => void }) {
     still: '静置时缺卡、未对齐或产生了移动。请检查光线和分界线后重测。',
     complete: r.meetsCounts ? '本轮计数符合目标。请人工复核实际动作与画面来源。'
       : '跨区目标为至少 9 次正确且无多计，遮挡需 3 次均无误动。',
-    running: '',
+    gap: '未获得有效样本。', running: '',
   }
   return <>
     <div className="kicker"><b>本轮记录</b><span>相机已关闭</span></div>
@@ -63,7 +108,7 @@ function Result({ run, restart }: { run: Run; restart: () => void }) {
     {r.total && <p className="fine">{r.size} · 刷新 {r.total.refreshFps} fps · 检测 {r.total.detectionHz} Hz</p>}
     <p className="fine">导出仅含本轮计数、方向、时长和视频尺寸。请在现场记录表另记设备、光线和输入来源。</p>
     <div className="actions">
-      <button className="primary" data-id="export" onClick={() => download(run)}>导出本轮 JSON</button>
+      <button className="primary" data-id="export" onClick={() => saveReport('actions', r)}>导出本轮 JSON</button>
       <button className="field-text" data-id="restart" onClick={restart}>清除记录，重新准备</button>
     </div>
   </>
@@ -72,6 +117,8 @@ function Result({ run, restart }: { run: Run; restart: () => void }) {
 function FieldLab() {
   const [g, send] = useReducer(fieldGame, undefined, initial)
   const cam = useLabCamera(g, send)
+  const [mode, setMode] = useState<FieldMode>('actions')
+  const [cycling, setCycling] = useState(false)
   const [run, setRun] = useState<Run | null>(null)
   const [now, setNow] = useState(0)
   const frames = useRef(0)
@@ -121,12 +168,13 @@ function FieldLab() {
     const s = sample()
     previous.current = s
     setNow(s.time)
-    setRun(begin(s))
+    if (mode !== 'cycles') setRun(begin(s, mode))
   }
   function reset() {
     cam.stop()
     cam.clear()
     send({ type: 'start', p: puzzle('learn') })
+    setCycling(false)
     setRun(null)
     previous.current = null
   }
@@ -161,14 +209,20 @@ function FieldLab() {
         PaperNet
       </div>
       <strong>纸卡验收</strong>
-      <button className="field-text" disabled={active} onClick={() => window.print()}>打印 A4 纸卡</button>
+      <button className="field-text" disabled={cam.live || cam.waiting} onClick={() => window.print()}>打印 A4 纸卡</button>
     </div></header>
     <div className="wrap field">
-      <ol className="field-stages">
+      <div className="field-options" role="group" aria-label="验收项目">
+        {([['actions', '纸卡动作'], ['soak', '10 分钟长测'], ['cycles', '相机开关 5 次']] as const)
+          .map(([key, label]) => <button key={key} data-mode={key} aria-pressed={mode === key}
+            disabled={!!run || cam.live || cam.waiting || cycling}
+            onClick={() => { reset(); setMode(key) }}>{label}</button>)}
+      </div>
+      {mode === 'actions' && <ol className="field-stages">
         {stages.map(([label, count, done], i) => <li key={label} aria-current={phase === i && !finished ? 'step' : undefined}>
           <b>{done ? '✓' : '0' + (i + 1)}</b>{label}<span>{count}</span>
         </li>)}
-      </ol>
+      </ol>}
       <main>
         <section className="lab">
           <Board g={finished ? { ...g, c: g.p.start } : g} cam={cam} zh icons={cam.live ? null : cardImages} />
@@ -178,23 +232,31 @@ function FieldLab() {
           </div>
         </section>
         <aside>
-          {finished && run ? <Result run={run} restart={reset} /> : !run ? <>
-            <div className="kicker"><b>准备工作</b><span>约 2 分钟</span></div>
+          {mode === 'cycles' ? <CameraCycles cam={cam} home={home} setCycling={setCycling} reset={reset} />
+            : run?.mode === 'soak' ? <SoakPanel run={run} current={s} seconds={seconds} restart={reset} />
+            : finished && run ? <Result run={run} restart={reset} /> : !run ? <>
+            <div className="kicker"><b>准备工作</b><span>{mode === 'soak' ? '10 分钟' : '约 2 分钟'}</span></div>
             <h1>{heading}</h1>
             <p>按原尺寸打印纸卡，保留白边。让相机俯拍桌面，画面中 A 和 C 放左边，B 放右边。</p>
-            <p>保持光线均匀，三张卡都要完整入镜，避开中间虚线。</p>
+            <p>{mode === 'soak' ? '三卡对齐后手动开始。保持页面在前台，避免锁屏、旋转或移动纸卡。' : '保持光线均匀，三张卡都要完整入镜，避开中间虚线。'}</p>
             {!cam.live && <div className="field-guide">
               <b>本轮检查</b>
+              {mode === 'soak' ? <>
+                <span>每分钟保存一组计数</span>
+                <span>记录缺卡、误动和检测频率</span>
+                <span>完成后关闭相机，可导出 JSON</span>
+              </> : <>
               <span>静置时有没有误切组</span>
               <span>每次移动是否只记一步</span>
               <span>遮挡后能否恢复识别</span>
+              </>}
             </div>}
             {cam.error && <p role="alert" className="alert">{cam.error === 'NotAllowedError'
               ? '未获得相机权限。请在浏览器中允许本机页面使用相机后重试。'
               : '相机不可用。请检查设备连接及占用情况，并使用本机 localhost 或 HTTPS。'}</p>}
             <div className="actions">
               {cam.live
-                ? <button className="primary" data-id="start" disabled={!home || !s.fresh} onClick={start}>开始 30 秒静置</button>
+                ? <button className="primary" data-id="start" disabled={!home || !s.fresh} onClick={start}>{mode === 'soak' ? '开始 10 分钟长测' : '开始 30 秒静置'}</button>
                 : <button className="primary" data-id="open" disabled={cam.waiting} onClick={() => void cam.open(() => {})}>
                   {cam.waiting ? '等待相机授权…' : '开启相机'}
                 </button>}
@@ -225,7 +287,7 @@ function FieldLab() {
               </div>
             </>}
           </>}
-          {!finished && (cam.live || cam.waiting) &&
+          {mode !== 'cycles' && !finished && (cam.live || cam.waiting) &&
             <button className="field-text" data-id="stop" onClick={() => active ? record('stop') : reset()}>
               {active ? '结束测量并关闭相机' : cam.waiting ? '取消等待' : '关闭相机'}
             </button>}

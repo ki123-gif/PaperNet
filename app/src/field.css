@@ -93,3 +93,39 @@
 @media (max-width: 359px) {
   .field-stages b, .head strong { display: none }
 }
+.field-options {
+  margin: 16px 0;
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #edf1f7;
+}
+.field-options button { padding: 0 18px; min-height: 42px; font-size: 14px; font-weight: 600; border-radius: 10px; color: #4c5e79 }
+.field-options button[aria-pressed=true] { background: white; color: #184bcc; box-shadow: 0 1px 5px #152e571b }
+.field-options button[aria-pressed=false]:disabled { opacity: .65 }
+.field-stages { margin: 15px 0 }
+.minute-strip { display: flex; gap: 4px }
+.minute-strip span {
+  flex: 1; padding-block: 8px; text-align: center; font: bold 12px Consolas, monospace;
+  border-radius: 6px; color: var(--muted); background: #edf1f7;
+}
+.minute-strip .ok { background: #dff7ef; color: #086849 }
+.minute-strip .warn { background: #fff0d1; color: #844500 }
+.minute-log { margin-block: -4px }
+.minute-log summary { line-height: 40px; color: var(--blue); font-size: 14px; cursor: pointer }
+.minute-log table { width: 100%; text-align: left; font-size: 13px; border-collapse: collapse }
+.minute-log td, .minute-log th { border-bottom: 1px solid var(--border); padding: 7px 2px }
+.cycle-log { padding: 0; margin: 0; list-style: none }
+.cycle-log li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 14px; color: var(--muted) }
+@media (min-width: 851px) {
+  .field .desk { min-height: clamp(410px, 100dvh - 340px, 620px) }
+}
+@media (max-width: 560px) {
+  .field-options { width: 100%; margin: 10px 0; gap: 2px }
+  .field-options button { padding: 0 4px; font-size: 13px; flex: 1 1 auto; min-height: 44px }
+  .field-stages { margin: 10px 0 }
+  .cycle-log li { padding-block: 8px }
+}

@@ -64,6 +64,10 @@ The [field check](release/PaperNet-Field.html) is a separate Chinese-language to
 
 Use `npm run build:field` in `app` to create `dist/field/field.html`. Run it after the regular build, which clears `dist`. Use `npm run test:field` for the synthetic camera checks. The regular student build stays independent of the field tool.
 
+Two other checks are available before you open the camera. Choose **10 分钟长测** to log per-minute detection counts, missed cards, moves and refresh rate over ten minutes. Choose **相机开关 5 次** for five manually started sessions. Each session requires an aligned layout, ended video tracks and a detached player. A human must still check the physical camera indicator and note any device heating. JSON reports stay on the device unless the operator shares them.
+
+Run `npm run test:field:soak` in `app` for a ten-minute, real-time test of the field page with a synthetic video source. This is separate from the student lab endurance check.
+
 ## Build from source
 
 Use a recent Node.js with native TypeScript support for the test scripts. Tested with Node 26.12.1 and npm 11.20.0 on Windows. Run from the extracted project root. On Windows PowerShell, use `npm.cmd` or `npx.cmd` if script execution is restricted.
@@ -88,6 +92,10 @@ For an additional Firefox run, use `npx playwright install firefox` and then `np
 Run `npm run test:soak` separately to hold three synthetic cards in view for ten minutes. The test logs cumulative timing and sample counts every minute, then moves A, checks the answer and confirms the track has stopped.
 
 `npm run build` type-checks and bundles the app, then includes notices for the runtime dependencies. The output is `app/dist/index.html`. The browser tests rebuild it before opening it. The lockfile includes npm mirror URLs. Network access is needed to install dependencies on a new computer.
+
+### Prepare the local review package
+
+From `app`, run `npm run review:local`. This rebuilds both HTML files, checks them against the reviewed copies in `release`, then prints a new folder under `work/reviews`. If either copy differs, inspect it and update the corresponding release file after testing. The package includes only the lab, entry points, A4 PDF, captioned walkthrough, subtitles and a file manifest. The manifest records each file's size and SHA-256 digest. The extra `index.html` is a copy of the student lab for static hosting under a subdirectory. Keep the two self-check files together. The script performs no deployment.
 
 ## How it works
 

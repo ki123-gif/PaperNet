@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { advance, begin, canMiss, canRecord, report, type Run, type Sample } from '../src/field'
+import { advance, begin, canMiss, canRecord, report, soakReport, cycleReport, type Run, type Sample } from '../src/field'
 
 const s: Sample = {
   time: 100, frames: 0, samples: 10, complete: 10, size: '640 × 360', moves: 4, side: 0,
@@ -64,4 +64,53 @@ test('nine clean crossings meet the target, extra changes and movement under cov
   expect(report(scenario(2)).meetsCounts).toBe(false)
   expect(report(scenario(0, 2))).toMatchObject({ meetsCounts: false, correct: 9, extra: 2 })
   expect(report(scenario(0, 0, true))).toMatchObject({ meetsCounts: false, recovered: 2 })
+})
+
+test('ten complete windows keep the sampling totals and detect missing cards', () => {
+  let run = begin(s, 'soak')!
+  expect(advance(run, { ...s, time: s.time + 59999 }, 'tick')).toBe(run)
+  for (let i = 1; i <= 10; i++) {
+    const current = {
+      ...s, time: s.time + i * 60000 + (i % 2 ? 85 : 0), frames: i * 3600,
+      samples: s.samples + i * 600, complete: s.complete + i * 600 - (i >= 4 ? 2 : 0),
+      moves: s.moves + (i >= 8 ? 1 : 0),
+    }
+    run = advance(run, current, 'tick')
+    expect(run.minutes).toHaveLength(i)
+    expect(run.minutes[i - 1].moves).toBe(i === 8 ? 1 : 0)
+    expect(run.minutes[i - 1].allThree).toBe(i === 4 ? 598 : 600)
+    expect(soakReport(run).complete).toBe(i === 10)
+  }
+  expect(soakReport(run)).toMatchObject({
+    status: 'complete', needsCoverageReview: true, source: 'unverified',
+    total: { seconds: 600, samples: 6000, allThree: 5998, moves: 1, refreshFps: 60, detectionHz: 10 },
+  })
+})
+test('long runs never fill missing time or count an interruption as a full measurement', () => {
+  const run = begin(s, 'soak')!
+  expect(advance(run, { ...still, time: s.time + 600000 }, 'tick').reason).toBe('gap')
+  expect(advance(run, { ...s, time: s.time + 60000 }, 'tick').reason).toBe('gap')
+  const first = advance(run, { ...still, time: s.time + 60100 }, 'tick')
+  for (const [patch, expected] of [
+    [{ size: '360 × 640' }, 'size'], [{ fresh: false }, 'stream'], [{}, 'stopped'],
+  ] as const) {
+    const end = advance(first, { ...still, time: s.time + 91000, ...patch }, expected === 'stopped' ? 'stop' : 'tick')
+    const result = soakReport(end)
+    expect(result.status).toBe(expected)
+    expect(result.complete).toBe(false)
+    expect(result.minutes.length).toBe(1)
+    expect(result.total?.seconds).toBe(91)
+  }
+})
+test('camera release requires alignment, real samples, ended tracks and player detachment', () => {
+  const round = { seconds: 1.4, samples: 10, size: '640 × 360', aligned: true, tracks: 1, ended: 1, detached: true }
+  const four = Array.from({ length: 4 }, () => round)
+  expect(cycleReport(four, false).status).toBe('interrupted')
+  expect(cycleReport([...four, round], true).status).toBe('interrupted')
+  for (const bad of [
+    { samples: 0 }, { aligned: false }, { tracks: 0, ended: 0 }, { ended: 0 }, { tracks: 2 }, { detached: false },
+  ]) {
+    expect(cycleReport([...four, { ...round, ...bad }], false)).toMatchObject({ status: 'interrupted', completed: 4 })
+  }
+  expect(cycleReport([...four, round], false)).toMatchObject({ status: 'complete', completed: 5 })
 })

@@ -10,11 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
     "study:report": "node tools/study-report.mjs",
+    "review:local": "npm run build && npm run build:field && node tools/prepare-review.mjs",
     "build:field": "vite build --mode field && node tools/notices.mjs --field",
     "test:field": "npm run build:field && playwright test --config=playwright.field.ts",
     "preview": "vite preview",
     "test:light": "node tests/light.mjs",
-    "test:soak": "npm run build && playwright test --config=playwright.soak.ts",
+    "test:soak": "npm run build && playwright test camera.soak.ts --config=playwright.soak.ts",
+    "test:field:soak": "npm run build:field && playwright test field.soak.ts --config=playwright.soak.ts",
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
