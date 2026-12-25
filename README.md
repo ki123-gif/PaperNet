@@ -58,6 +58,12 @@ If the stream stalls for over 450 ms, checking pauses. Put the cards back in the
 
 If a card vanishes, a dashed outline briefly marks its last stable position. The outline cannot trigger a move. Duplicate IDs, low light and small markers can prompt suggestions. Expand **Camera stats** below the desk to measure page refresh callbacks and detection samples separately. The complete sample count means all three distinct markers were found. It does not measure the accuracy of physical moves. Collapse and reopen to start a new measurement.
 
+## Paper-card field check
+
+The [field check](release/PaperNet-Field.html) is a separate Chinese-language tool for the person running a trial. It uses the same detector and port rules as the lab. Print the cards, start the camera yourself, keep them still for 30 seconds, then follow the prompts for ten crossings and three occlusions. The report contains counts and timing only. Record the real input source and any discrepancies separately using the [field sheet](docs/FIELD-TEST.md).
+
+Use `npm run build:field` in `app` to create `dist/field/field.html`. Run it after the regular build, which clears `dist`. Use `npm run test:field` for the synthetic camera checks. The regular student build stays independent of the field tool.
+
 ## Build from source
 
 Use a recent Node.js with native TypeScript support for the test scripts. Tested with Node 26.12.1 and npm 11.20.0 on Windows. Run from the extracted project root. On Windows PowerShell, use `npm.cmd` or `npx.cmd` if script execution is restricted.

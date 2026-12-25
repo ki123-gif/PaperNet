@@ -7,7 +7,10 @@ const notices = packages.map((name) => {
   const license = readFileSync(new URL('LICENSE', base), 'utf8')
   return name + ' ' + version + '\n' + license
 }).join('\n')
-const target = new URL('../dist/index.html', import.meta.url)
+const target = new URL(
+  process.argv[2] === '--field' ? '../dist/field/field.html' : '../dist/index.html',
+  import.meta.url,
+)
 const html = readFileSync(target, 'utf8')
 const mark = '<!-- Bundled software licenses'
 if (!html.includes(mark)) {

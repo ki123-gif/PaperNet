@@ -1,5 +1,9 @@
 # AI assistance record · 0.5.0
 
+## 2026-12-25 · Local field testing companion
+
+Codex built an operator-guided paper-card test, added offline JSON export and checked the UI with synthetic camera streams in Chromium and Firefox. It also assembled a local field kit using the published student build. No real camera, printed cards, volunteer responses or real-device measurements were used. Student review is pending. In particular, verify each physical movement, label the input source and check the printed dimensions independently.
+
 ## 2026-12-25 · 0.5.0
 
 Codex implemented the two question orders, guided practice, foreground timers, delayed answer review, optional CSV export and the offline report tool. It used the two assessment examples from the development plan and the existing simulation rules. It wrote and ran unit tests and browser tests, checked screenshots, rebuilt from the lockfile, and exercised the report with synthetic exports. Test choices and times are automated examples. No classroom observations, camera footage or personal responses were collected.

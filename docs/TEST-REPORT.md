@@ -1,5 +1,21 @@
 # 验收记录 · PaperNet v0.5.0
 
+## 2026-12-25 · M6 现场工具的本机回归
+
+在 GitHub 提交 [5ccb2df](https://github.com/ki123-gif/PaperNet/commit/5ccb2dfd175715c245978d73b704fb62c2fe8ce5) 之后单独构建 [纸卡验收页](../release/PaperNet-Field.html)。本节只报告软件证据。实体设备、真实触屏和学生试用均待测。
+
+| 检查 | 本轮结果 |
+| --- | --- |
+| 类型和规则 | `npm run typecheck` 成功，`npm test` 21/21。覆盖静置起点、不可用样本、瞬时缺卡、重复确认、漏检、误动和达标边界 |
+| 独立构建 | 在独立目录重新执行 `npm run build` 及 `npm run build:field`。学生版 SHA-256 与 v0.5.0 完全一致。验收页两次构建一致 |
+| 浏览器 | 在 `app` 运行 `npx playwright test --config=playwright.field.ts --browser=chromium` 和对应的 Firefox 命令，各 3/3 通过。程序使用合成的 640 × 360 视频，没有调用实体摄像头 |
+| 合成流程 | 实际等待至少 30 秒，静置 0 步，10 次跨区均单步，3 次遮挡均恢复且无误动。检查了关闭轨道、重置和下载 JSON 的字段。冻结、拒绝授权、空画面和手动中止没有被算成成功 |
+| 布局和入口 | Chrome 159.0.8154.113 访问本机验收页并刷新。逐张检查 375、390、768、1440 像素宽的准备画面。浏览器测试对照了示意图与 A4 页面中三张卡的全部图案。见 [桌面](field-desktop.png) 和 [窄屏](field-mobile.png) |
+
+验收页 SHA-256 为 `6418A296246888CE131E21AB4BB626739BEB7FCE7E40151E2F21CC3DE79946BA`。纸卡上的真实印刷尺寸、光照、镜头视野和用户实际动作都需要[现场复核](FIELD-TEST.md)。
+
+## v0.5.0 学生版回归
+
 **2026-12-25 · Windows**　Node.js 26.12.1，npm 11.20.0，Vitest 4.1.12。浏览器自动选择的答案、示例得分和合成视频只用于软件测试。没有学生成绩或教学效果数据。
 
 | 范围 | 操作 | 实测结果 |

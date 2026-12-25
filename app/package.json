@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
     "study:report": "node tools/study-report.mjs",
+    "build:field": "vite build --mode field && node tools/notices.mjs --field",
+    "test:field": "npm run build:field && playwright test --config=playwright.field.ts",
     "preview": "vite preview",
     "test:light": "node tests/light.mjs",
     "test:soak": "npm run build && playwright test --config=playwright.soak.ts",

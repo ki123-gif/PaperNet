@@ -9,6 +9,7 @@
 /work/
 # Keep local self-check exports out of commits.
 PaperNet-self-check*.csv
+PaperNet-field*.json
 /app/soak.local/
 
 # Local planning, handoff notes and submission drafts
