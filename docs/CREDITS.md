@@ -1,5 +1,7 @@
 # Sources and notices
 
+- The 0.6.0 showcase uses a local Playwright recording, a scripted pointer and the synthetic marker fixture in `app/e2e/cards.ts`. It displays the planned College/University division and labels the synthetic sequence. FFmpeg added the English caption strip and encoded silent H.264 video. The homepage illustration uses the project’s three marker grids, and the campus grade server is an original inline SVG.
+
 - The 0.4.0 walkthrough is an automated Playwright screen recording of the local virtual desk. The pointer indicator, English captions and caption strip were added for the demonstration. FFmpeg encoded the video with no audio. The older short clip shows version 0.2.0.
 
 - Project input and visual direction came from the PaperNet M0 handoff, its execution brief and the supplied reference. The product screenshots are captures of the implemented app.

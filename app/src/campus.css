@@ -1,0 +1,65 @@
+/* Keep a dedicated switch lane above the three campus networks, even for a 5+0+0 split. */
+.entry-options { display: flex; gap: 18px; flex-wrap: wrap }
+.entry-options button { min-height: 44px; font-weight: 600 }
+.campus .switch { width: 14%; min-width: 58px; max-width: 145px }
+.campus .lid { height: clamp(16px, 3.6cqw, 40px) }
+.campus .tag { top: 3%; font-size: clamp(10px, 1.6cqw, 14px); padding: 5px 9px }
+.campus .switch .filtered { top: 0; left: 108%; transform: none; font-size: 11px; padding: 4px }
+.campus .host { width: 22cqw; height: 24%; min-height: 44px }
+.campus .station {
+  top: 90%;
+  font: 600 clamp(10px, 1.55cqw, 14px)/1.25 'Segoe UI', sans-serif;
+  padding: 3px 7px;
+  gap: 4px;
+}
+.campus .pcbody { height: 86%; top: 39% }
+.campus .server-icon { height: 97%; max-width: 95%; filter: drop-shadow(1px 7px 5px #2039423d) }
+.campus .event { width: 23px; height: 23px; font-size: 14px; left: 72%; padding: 0 }
+.campus .monitor { width: auto; height: 75%; padding: 4% }
+.campus .host.dense { width: 15cqw; height: 18% }
+.campus .dense .pcbody { height: 80% }
+.campus .dense .station { font-size: clamp(10px, 1.18cqw, 12px); padding: 2px 4px }
+.campus .dense .event { left: 61% }
+.campus-aside h1 { margin-top: 4px }
+.audit, .policy, .probe { display: grid; gap: 8px }
+.audit { font-size: 14px; color: var(--muted); gap: 14px }
+.policy-row { display: grid; align-items: center; grid-template-columns: 20px 62px 1fr; gap: 8px }
+.policy-mark { text-align: center; border-radius: 50%; line-height: 20px; font-weight: bold }
+.policy-mark.good { background: #dcf8ef }
+.policy-mark.warn { background: #fff0dc; color: #98430e }
+.policy-row b, .probe strong { color: #162b48; font: bold 14px Consolas, monospace }
+.probe { border: 1px solid #dce4fa; border-radius: 12px; background: #f5f8ff; padding: 9px 12px }
+.probe label, .probe div { display: flex; gap: 8px; justify-content: space-between; align-items: center }
+.probe select { min-height: 40px; font: inherit; font-weight: 600; color: #1646bc;
+  background: white; border: 1px solid #c3d1ef; max-width: 70%; border-radius: 8px; padding: 0 5px }
+.probe div { font-size: 13px }
+@container (max-width: 620px) {
+  .campus .station i { display: none }
+  .campus .dense .role-text { display: none }
+  .campus .station { padding-inline: 3px }
+  .campus .switch .filtered { font-size: 10px }
+  .campus .event { width: 19px; height: 19px; font-size: 12px }
+}
+@media (max-width: 970px) { nav { gap: 12px } nav button { font-size: 14px } }
+@media (max-width: 740px) {
+  nav { gap: 4px; justify-content: space-between }
+  nav button { font-size: 12px }
+  .study-entry { margin-left: 0 }
+}
+nav .short-name { display: none }
+@media (max-width: 564px) {
+  nav .short-name { display: inline }
+  nav .full-name { display: none }
+  .study-entry { min-width: 38px }
+  .study-entry span { display: none }
+  .study-entry .ico { display: block }
+  .audit { gap: 10px; font-size: 13px }
+  .probe select { min-height: 44px; font-size: 16px }
+  .campus-aside .lead { font-size: 14px }
+}
+@media (max-width: 380px) {
+  .campus .station { font-size: 10px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campus .host:not(.moving) { transition: left .24s ease, top .24s ease }
+}

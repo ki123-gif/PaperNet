@@ -5,6 +5,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [viteSingleFile()],
   build: {
     target: 'es2022', cssCodeSplit: false, reportCompressedSize: false,
-    ...(mode === 'field' && { outDir: 'dist/field', rollupOptions: { input: 'field.html' } }),
+    ...(['field', 'report'].includes(mode) && { outDir: 'dist/' + mode, rollupOptions: { input: mode + '.html' } }),
   },
 }))

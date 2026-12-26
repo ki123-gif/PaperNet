@@ -1,4 +1,10 @@
-# AI assistance record · 0.5.0
+# AI assistance record · 0.6.0
+
+## 2026-12-26 · Campus network, report and review materials
+
+Codex implemented the three campus cases, a sender selector, a local classroom summary, a bilingual entry page and packaging checks. It added exhaustive and browser tests. Codex prepared the English captions, recorded the real browser interface with scripted interactions and a clearly labeled synthetic video stream, and updated the private submission draft. No live camera or student data was used. Printed card reliability, assessment of learners, personal explanations, eligibility and consent remain for the student to confirm.
+
+Review how ten pairwise checks accept six equivalent assignments across 243 possible campus configurations. Explain why a guest receiving a broadcast does not prove access to private records. Check both the original CSV and recomputed scores in the classroom tool.
 
 ## 2026-12-25 · Local stability checks and review package
 
@@ -36,7 +42,7 @@ For this iteration Codex wrote the React and TypeScript app, adapted the marker 
 
 - Automated checks were executed by Codex. See [TEST-REPORT.md](TEST-REPORT.md). They do not establish student understanding, classroom efficacy or real-device accuracy.
 - Student review is pending. Reproduce the two first-puzzle outcomes. Read the tests and explain the pairwise checks, the unit-cost BFS and the camera stabilization rules. Record any edits, dates and retests here.
-- No external upload to a public repository, judging service or public video site was performed. Review the wording against the work actually submitted.
+- Earlier versions are in the public repository. The current local development pass did not publish a website or submit the project to a judging service. Verify the final publication state before submitting.
 
 ## Draft disclosure for review
 

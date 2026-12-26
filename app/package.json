@@ -1,7 +1,7 @@
 {
   "name": "papernet-lab",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,14 +10,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
     "study:report": "node tools/study-report.mjs",
-    "review:local": "npm run build && npm run build:field && node tools/prepare-review.mjs",
+    "review:local": "npm run build && npm run build:field && npm run build:report && node tools/prepare-review.mjs",
+    "review:serve": "npm run review:local -- --serve",
+    "build:report": "vite build --mode report && node tools/notices.mjs --report",
     "build:field": "vite build --mode field && node tools/notices.mjs --field",
     "test:field": "npm run build:field && playwright test --config=playwright.field.ts",
     "preview": "vite preview",
     "test:light": "node tests/light.mjs",
     "test:soak": "npm run build && playwright test camera.soak.ts --config=playwright.soak.ts",
     "test:field:soak": "npm run build:field && playwright test field.soak.ts --config=playwright.soak.ts",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && npm run build:report && playwright test"
   },
   "dependencies": {
     "react": "^19.2.3",

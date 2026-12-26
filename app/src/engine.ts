@@ -1,7 +1,7 @@
 // The solver knows only access ports. Geometry, timers and camera frames are external inputs.
 export type Config = number[]
 export type Action = { port: number; to: number }
-export type Kind = 'learn' | 'team' | 'swap'
+export type Kind = 'learn' | 'team' | 'swap' | 'campus'
 export type Puzzle = { kind: Kind; start: Config; target: Config; source: number; count: number }
 export const name = (index: number) => 'ABCDE'[index]
 export const vlan = (id: number) => 'VLAN ' + (id + 1) * 10
@@ -77,11 +77,22 @@ function shuffle<T>(a: T[], seed: number) {
   }
   return copy
 }
+// Teacher, grade server, two student devices and a guest. VLAN IDs are interchangeable.
+// Each incident starts with a different sender and a different kind of misconfiguration.
+export const incidents = [
+  { start: [0, 2, 1, 0, 2], source: 1 },
+  { start: [0, 1, 1, 0, 0], source: 4 },
+  { start: [2, 2, 2, 2, 2], source: 2 },
+]
 export function puzzle(kind: Kind, round = 0, seed = 2718): Puzzle {
-  if (kind !== 'learn' && kind !== 'team' && kind !== 'swap') return puzzle('learn')
+  if (kind !== 'learn' && kind !== 'team' && kind !== 'swap' && kind !== 'campus') return puzzle('learn')
   if (!Number.isSafeInteger(round) || round < 0) round = 0
   if (!Number.isSafeInteger(seed) || seed < 0) seed = 2718
   if (kind === 'swap') return { kind, start: [0, 1], target: [1, 0], source: 0, count: 3 }
+  if (kind === 'campus') {
+    const incident = incidents[round % incidents.length]
+    return { kind, start: incident.start.slice(), source: incident.source, target: [0, 0, 1, 1, 2], count: 3 }
+  }
   const first = kind === 'learn' ? [0, 1, 0] : [0, 1, 0, 1, 0]
   const list = pool(kind).filter((p) => kind === 'learn' || shortest(p, p.start)?.length === 2)
   const order = shuffle(list, seed)
@@ -155,11 +166,16 @@ export type Event =
   | { type: 'start'; p: Puzzle }
   | { type: 'move'; action: Action }
   | { type: 'predict'; guess: Config }
+  | { type: 'sender'; port: number }
   | { type: 'tick' | 'skip' | 'edit' | 'verify' | 'hint' | 'replay' | 'undo' }
 export function reduce(g: Game, e: Event): Game {
   switch (e.type) {
     case 'start':
       return init(e.p)
+    case 'sender':
+      if (g.phase !== 'edit' || g.p.kind !== 'campus' || !Number.isInteger(e.port) ||
+          e.port < 0 || e.port >= g.c.length) return g
+      return { ...g, p: { ...g.p, source: e.port }, replay: false }
     case 'predict':
       return g.phase === 'predict' ? { ...g, guess: e.guess, step: 0, shown: g.c, phase: 'playing' } : g
     case 'replay':

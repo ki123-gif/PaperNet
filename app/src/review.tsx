@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { role } from './Campus'
 import { Board } from './board'
 import { compareMove, name, names, vlan, type Game } from './engine'
 
@@ -24,7 +25,7 @@ export function MoveReview({ game, icons, zh }: Props) {
     group.map(({ a, b }) => name(a) + '–' + name(b)).join(', ') || '—'
   const title = tr('Review moves', '回看步骤')
   const label = step === 0 ? tr('Starting layout', '起始分组') :
-    'PC ' + name(change.port) + ' · ' + vlan(change.from) + ' → ' + vlan(change.to)
+    (p.kind === 'campus' ? role(change.port, zh) : 'PC ' + name(change.port)) + ' · ' + vlan(change.from) + ' → ' + vlan(change.to)
   const stepLabel = tr('Step ', '步骤 ') + step + ' / ' + moves
   const none = tr('Nobody', '无人')
 

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>PaperNet · Virtual networking lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142747;background:#f6f8fc;font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+html[lang=en] span[lang=zh-CN],html[lang=zh-CN] span[lang=en]{display:none}
+main{width:min(93%,1190px);margin:auto}
+header,nav,footer,.brand,.actions,.btn{display:flex;align-items:center;gap:24px}
+header,footer{justify-content:space-between;min-height:82px}
+.brand{gap:9px;font-size:25px;letter-spacing:-1px;font-weight:700}
+a,button{font:inherit;font-weight:600;text-decoration:none;color:#2146ad}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #2453ef;outline-offset:4px}
+button{background:white;border:1px solid #d3deef;border-radius:10px;padding:9px 14px;cursor:pointer}
+nav,footer{font-size:14px}
+.hero{background:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center;border-radius:26px;border:1px solid #dfe6f0;overflow:hidden}
+.copy{padding:clamp(26px,4vw,54px)}
+.kicker{color:#2153e9;font-size:13px;font-weight:700;letter-spacing:1.6px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(38px,4.4vw,62px);line-height:1.07;letter-spacing:-.045em;margin:16px 0 20px;text-wrap:balance}
+html[lang=zh-CN] h1{line-height:1.24}
+h1 em{font-style:normal;color:#2153e9}
+p{color:#516481}
+.copy p{font-size:18px;max-width:440px}
+.actions{margin-top:28px;flex-wrap:wrap;gap:20px}
+.btn{padding:14px 20px;background:#2153e9;color:white;border-radius:12px;gap:14px}
+.btn:hover{background:#1844c9;text-decoration:none}
+.art{align-self:stretch;display:grid;place-items:center;background:radial-gradient(#4c6ea12c 1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(90deg,#e5edff 50%,#def5eb 50%);position:relative}
+.art:before{content:'';position:absolute;left:50%;height:100%;border-left:2px dashed #a9bece}
+.art svg{width:100%;position:relative}
+.choices{margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.choices a{background:#fff;border:1px solid #dee6f0;border-radius:18px;padding:24px;display:block;font-weight:400}
+.choices a:hover{text-decoration:none;border-color:#92aef6;box-shadow:0 5px 20px #3848780d}
+.choices a:hover h2{color:#2153e9}
+.choices h2{display:flex;align-items:center;justify-content:space-between;font-size:21px;margin:0 0 7px;color:#142747}
+.choices h2:after{content:'↗';font-size:22px;color:#2153e9}
+footer,footer div{display:flex;align-items:center;flex-wrap:wrap;gap:18px;color:#54708e}
+footer a{padding-block:10px}
+@media(max-width:840px){
+  .hero{grid-template-columns:1fr}.art svg{max-width:380px}.choices{grid-template-columns:1fr;gap:12px}
+  .choices a{padding:18px}.copy{padding:26px}.copy p{max-width:none;font-size:16px}
+  h1{font-size:clamp(34px,7vw,48px)}.actions{gap:12px;font-size:15px}
+  .brand{font-size:21px;gap:5px}.brand svg{width:30px}
+  header,nav{gap:10px}footer{padding-block:16px;gap:4px}footer div{gap:12px}
+}
+@media(max-width:500px){nav a{display:none}.art svg{width:83%}.copy{padding:22px}.hero{border-radius:18px}.btn{padding:12px}.choices{margin-top:12px}header{min-height:65px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg width="38" viewBox="0 0 42 36" aria-hidden="true"><path fill="#244fea" d="M2 31 9 3l14 10L38 2l2 30-18-7z"/><path fill="#719afa" d="M9 3l14 10-21 18z"/><path fill="#1439ba" d="M23 13l15-11-16 23L2 31z"/></svg>PaperNet</div>
+<nav><a href="./PaperNet-Cards.pdf"><span lang="en">Print cards</span><span lang="zh-CN">打印纸卡</span></a><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></nav></header>
+<section class="hero"><div class="copy"><div class="kicker"><span lang="en">VLAN LAB　/　LAYER 2</span><span lang="zh-CN">VLAN 实验室　/　二层交换</span></div>
+<h1><span lang="en">Turn any desk into a <em>networking lab.</em></span><span lang="zh-CN">把书桌变成<br><em>网络实验室。</em></span></h1>
+<p><span lang="en">Predict who gets a broadcast. Move a computer and watch the path change. All you need is a browser.</span><span lang="zh-CN">先预测谁能收到广播，再移动一台电脑，看看路径怎么变。只需一个浏览器，就能开始实验。</span></p>
+<div class="actions"><a class="btn" href="./PaperNet-Lab.html"><span lang="en">Try it in 30 seconds</span><span lang="zh-CN">30 秒快速体验</span> →</a><a href="./PaperNet-Showcase.mp4">▷ <span lang="en">Watch 2:30</span><span lang="zh-CN">观看演示 2:30</span></a></div></div>
+<div class="art"><svg viewBox="0 0 560 420" aria-hidden="true">
+<g font-size="16" font-family="Consolas,monospace" font-weight="bold" text-anchor="middle"><text x="138" y="38" fill="#2053cd">VLAN 10</text><text x="420" y="38" fill="#007959">VLAN 20</text></g>
+<g stroke-linecap="round" fill="none" stroke-width="3"><path d="M134 129 Q240 129 242 214 Q240 315 137 321" stroke="#3468ee"/><path d="M319 214 Q403 214 442 229" stroke="#0b9372"/></g>
+<g fill="white" stroke="#3468ee" stroke-width="4"><circle cx="211" cy="146" r="7"/><circle cx="211" cy="298" r="7"/></g>
+<g style="filter:drop-shadow(0px 8px 7px #253a5324)">
+<g transform="translate(126 134) rotate(-9)"><rect x="-52" y="-67" width="104" height="132" rx="7" fill="white" stroke="#c9d8e6" stroke-width="1.5"/><rect x="-36" y="-50" width="72" height="72" fill="#19273e"/><rect x="-24" y="-38" width="12" height="12" fill="white"/><rect x="12" y="-38" width="12" height="12" fill="white"/><rect x="-12" y="-26" width="12" height="12" fill="white"/><rect x="12" y="-26" width="12" height="12" fill="white"/><rect x="-24" y="-14" width="12" height="12" fill="white"/><rect x="-12" y="-14" width="12" height="12" fill="white"/><rect x="0" y="-2" width="12" height="12" fill="white"/><rect x="12" y="-2" width="12" height="12" fill="white"/><text y="53" text-anchor="middle" font-size="30" font-weight="700" fill="#2353dc">A</text></g>
+<g transform="translate(441 221) rotate(8)"><rect x="-52" y="-67" width="104" height="132" rx="7" fill="white" stroke="#c9d8e6" stroke-width="1.5"/><rect x="-36" y="-50" width="72" height="72" fill="#19273e"/><rect x="-12" y="-38" width="12" height="12" fill="white"/><rect x="-24" y="-26" width="12" height="12" fill="white"/><rect x="-12" y="-26" width="12" height="12" fill="white"/><rect x="12" y="-26" width="12" height="12" fill="white"/><rect x="-24" y="-14" width="12" height="12" fill="white"/><rect x="0" y="-14" width="12" height="12" fill="white"/><rect x="-24" y="-2" width="12" height="12" fill="white"/><rect x="12" y="-2" width="12" height="12" fill="white"/><text y="53" text-anchor="middle" font-size="30" font-weight="700" fill="#038966">B</text></g>
+<g transform="translate(126 320) rotate(6)"><rect x="-52" y="-67" width="104" height="132" rx="7" fill="white" stroke="#c9d8e6" stroke-width="1.5"/><rect x="-36" y="-50" width="72" height="72" fill="#19273e"/><rect x="-24" y="-38" width="12" height="12" fill="white"/><rect x="-12" y="-38" width="12" height="12" fill="white"/><rect x="0" y="-26" width="12" height="12" fill="white"/><rect x="12" y="-26" width="12" height="12" fill="white"/><rect x="-24" y="-14" width="12" height="12" fill="white"/><rect x="12" y="-14" width="12" height="12" fill="white"/><rect x="-12" y="-2" width="12" height="12" fill="white"/><rect x="12" y="-2" width="12" height="12" fill="white"/><text y="53" text-anchor="middle" font-size="30" font-weight="700" fill="#2353dc">C</text></g>
+<g transform="translate(204 185)"><path d="M0 35 12 0H140L152 35Z" fill="#52667e"/><rect y="34" width="152" height="29" rx="4" fill="#1a2a42"/>
+<text x="76" y="24" font-family="Consolas,monospace" font-size="17" fill="#fff" text-anchor="middle">SW–01</text>
+<rect x="9" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="13" y="54" width="5" height="3" fill="#69f99d"/><rect x="26" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="30" y="54" width="5" height="3" fill="#69f99d"/><rect x="43" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="47" y="54" width="5" height="3" fill="#69f99d"/><rect x="60" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="64" y="54" width="5" height="3" fill="#56687a"/><rect x="77" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="81" y="54" width="5" height="3" fill="#56687a"/><rect x="94" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="98" y="54" width="5" height="3" fill="#56687a"/><rect x="111" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="115" y="54" width="5" height="3" fill="#56687a"/><rect x="128" y="40" width="13" height="11" fill="#091322" stroke="#678199"/><rect x="132" y="54" width="5" height="3" fill="#56687a"/></g></g></svg></div></section>
+<section class="choices">
+<a href="./PaperNet-Lab.html#campus"><h2><span lang="en">Campus challenge</span><span lang="zh-CN">校园网络挑战</span></h2><p><span lang="en">A guest receives the grade server’s broadcasts. Can you fix the three groups in two moves?</span><span lang="zh-CN">访客收到了成绩服务器的广播。你能用两步完成三组隔离吗？</span></p></a>
+<a href="./PaperNet-Lab.html#camera"><h2><span lang="en">Camera lab</span><span lang="zh-CN">实体纸卡实验</span></h2><p><span lang="en">Move three printed cards to reassign simulated ports. Experimental camera mode runs locally.</span><span lang="zh-CN">移动三张纸卡，改变模拟端口的分组。实验性相机模式只在本机处理画面。</span></p></a>
+<a href="./PaperNet-Lab.html#self-check"><h2><span lang="en">Learning self-check</span><span lang="zh-CN">学习自测</span></h2><p><span lang="en">Answer a question before practice, then try a new one. Save your results only if you choose.</span><span lang="zh-CN">先独立作答，练习后换题再测。你可以自行决定是否保存结果。</span></p></a>
+</section>
+<footer><span>PaperNet 0.6.0</span><div><a href="./PaperNet-Cards.pdf"><span lang="en">A4 cards</span><span lang="zh-CN">A4 纸卡</span></a><a href="./PaperNet-Field.html"><span lang="en">Camera checks</span><span lang="zh-CN">纸卡验收</span></a><a href="./PaperNet-Report.html"><span lang="en">Classroom report</span><span lang="zh-CN">课堂报告</span></a><a href="./PaperNet-Showcase.en.srt" download><span lang="en">Captions</span><span lang="zh-CN">英文字幕</span></a></div></footer>
+</main>
+<script>
+const root=document.documentElement
+function language(zh){
+  root.lang=zh?'zh-CN':'en'
+  document.title=zh?'PaperNet · 网络实验室':'PaperNet · Virtual networking lab'
+}
+try { language(localStorage.getItem('pn-lang')==='zh') } catch {}
+document.getElementById('lang').onclick=()=>{
+  language(root.lang==='en')
+  try { localStorage.setItem('pn-lang',root.lang==='en'?'en':'zh') } catch {}
+}
+</script>
+</body>
+</html>

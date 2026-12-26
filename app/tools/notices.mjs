@@ -8,6 +8,7 @@ const notices = packages.map((name) => {
   return name + ' ' + version + '\n' + license
 }).join('\n')
 const target = new URL(
+  process.argv[2] === '--report' ? '../dist/report/report.html' :
   process.argv[2] === '--field' ? '../dist/field/field.html' : '../dist/index.html',
   import.meta.url,
 )

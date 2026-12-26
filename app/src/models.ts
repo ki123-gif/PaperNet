@@ -112,7 +112,7 @@ export function models() {
   const icons: string[][] = []
   try {
     renderer.setSize(300, 300, false)
-    for (let i = 0; i < 5; i++) icons.push([pc(i, 0), pc(i, 1), ...(i < 2 ? [pc(i, 2)] : [])])
+    for (let i = 0; i < 5; i++) icons.push([pc(i, 0), pc(i, 1), pc(i, 2)])
     return icons
   } finally {
     geometry.forEach((o) => o.dispose())

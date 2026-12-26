@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { codes } from '../src/vision'
+import { codes } from '../src/vision.ts'
 
 // Draw only into a local synthetic track. No camera permission or recorded footage is used.
 export async function useCards(page: Page) {

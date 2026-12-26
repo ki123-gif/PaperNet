@@ -4,6 +4,7 @@ import {
   init,
   reduce,
   puzzle,
+  incidents,
   compareMove,
   pairs,
   ids,
@@ -27,6 +28,8 @@ import { models } from './models'
 import './style.css'
 import './review.css'
 import './study.css'
+import { CampusAudit, role } from './Campus'
+import './campus.css'
 
 const paths = {
   study: 'M9 5H5v16h14V5h-4M9 3h6v4H9z M8 14l3 3 5-6',
@@ -70,11 +73,11 @@ const safe = (key: string) => {
     return null
   }
 }
-const lessons = ['learn', 'team', 'swap'] as const
+const lessons = ['learn', 'team', 'swap', 'campus'] as const
 function App() {
   const [zh, setZh] = useState(() => safe('pn-lang') === 'zh')
   const tr = (en: string, cn: string) => (zh ? cn : en)
-  const [g, send] = useReducer(reduce, undefined, () => init(puzzle('learn')))
+  const [g, send] = useReducer(reduce, undefined, () => init(puzzle(location.hash === '#campus' ? 'campus' : 'learn')))
   const { p, c, phase } = g
   const cam = useLabCamera(g, send)
   const { expanded, toggle } = useFullscreen()
@@ -102,20 +105,28 @@ function App() {
     requestAnimationFrame(() => studyButton.current?.focus())
   }
   const dialog = useRef<HTMLDialogElement>(null)
+  const cameraEntry = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (location.hash === '#camera') cameraEntry.current?.showModal()
+  }, [])
   const index = lessons.indexOf(p.kind)
   const task = tr('Challenge', '挑战')
   const titles = [
     tr('First broadcast', '第一次广播'),
     tr('Group five PCs', '五端口分组'),
     tr('Safe migration', '安全迁移'),
+    tr('Campus network', '校园网络'),
   ]
+  const compactTitles = [tr('Broadcast', '广播'), tr('Groups', '分组'), tr('Swap', '迁移'), tr('Campus', '校园')]
   const predict = phase === 'predict',
     playing = phase === 'playing',
     review = phase === 'review',
     edit = phase === 'edit',
     passed = phase === 'passed'
   const swap = p.kind === 'swap',
-    team = p.kind === 'team'
+    team = p.kind === 'team',
+    campus = p.kind === 'campus'
+  const rounds = campus ? incidents.length : team ? 20 : 18
   const locked = cam.live && (!cam.aligned || !cam.synced)
   const source = name(p.source),
     others = ids(c.length).filter((i) => i !== p.source)
@@ -188,7 +199,22 @@ function App() {
     wanted: p.target[a] === p.target[b],
   }))
   const wrong = checks.find((t) => t.linked !== t.wanted)
-  const description = swap
+  const description = campus
+    ? passed
+      ? tr('Only the teacher receives broadcasts from the grade server. The guest is alone.',
+        '只有教师能收到成绩服务器的广播，访客已单独分组。')
+      : g.moves > 0
+      ? tr('Check each group. Change the sender to see who receives its broadcasts.',
+        '逐组检查隔离情况。切换发送方，查看谁会收到它的广播。')
+      : [
+        tr('A guest can see broadcasts from the grade server. Fix the three groups in as few moves as possible.',
+          '访客能收到成绩服务器的广播。请用尽量少的操作重新划分以下三组。'),
+        tr('A guest shares a VLAN with a teacher and a student. Separate all three groups.',
+          '访客和教师、学生共用一个 VLAN。请将以下三组分别隔离。'),
+        tr('Everyone receives the same broadcasts. Split this lab into three separate VLANs.',
+          '所有设备都在同一广播域。请将机房划分为三个独立 VLAN。'),
+      ][round]
+    : swap
     ? tr(
         'Swap A and B without ever putting them in the same VLAN. Use VLAN 30 if needed.',
         '互换 A 和 B 的端口分组。两者必须始终隔离，可借用 VLAN 30。',
@@ -206,6 +232,7 @@ function App() {
             '.',
           names(members(p.target, 0)) + ' 互通，隔离 ' + names(members(p.target, 1)) + '。',
         )
+  const device = (i: number) => campus ? role(i, zh) + ' (' + name(i) + ')' : name(i)
   const feedback = swap
     ? tr('Each port must reach its assigned VLAN.', '检查两台电脑是否都到达指定 VLAN。')
     : p.kind === 'learn' && c.every((v) => v === c[0])
@@ -222,12 +249,12 @@ function App() {
       : wrong
         ? wrong.linked
           ? tr(
-              name(wrong.a) + ' and ' + name(wrong.b) + ' still share a VLAN. They must be isolated.',
-              name(wrong.a) + ' 和 ' + name(wrong.b) + ' 仍在同一 VLAN，目标要求隔离。',
+              device(wrong.a) + ' and ' + device(wrong.b) + ' still share a VLAN. They must be isolated.',
+              device(wrong.a) + ' 和 ' + device(wrong.b) + ' 仍在同一 VLAN，目标要求隔离。',
             )
           : tr(
-              name(wrong.a) + ' and ' + name(wrong.b) + ' are isolated. Put them in the same VLAN.',
-              name(wrong.a) + ' 和 ' + name(wrong.b) + ' 仍被隔离，需要放入同一 VLAN。',
+              device(wrong.a) + ' and ' + device(wrong.b) + ' are isolated. Put them in the same VLAN.',
+              device(wrong.a) + ' 和 ' + device(wrong.b) + ' 仍被隔离，需要放入同一 VLAN。',
             )
         : ''
   const hint =
@@ -266,8 +293,9 @@ function App() {
     send({ type: 'start', p: puzzle(kind, k) })
   }
   function next() {
-    if (swap) start('learn', 0)
-    else start(p.kind, (round + 1) % (team ? 20 : 18))
+    if (swap) start('campus')
+    else if (campus && round + 1 === rounds) start('learn')
+    else start(p.kind, (round + 1) % rounds)
   }
   const moveMessage = change && !swap
     ? tr('Broadcast from ', '广播发送方 ') + source + ' · ' +
@@ -299,6 +327,8 @@ function App() {
                 'Move a card across the divider to change its port VLAN.',
                 '让纸卡越过分界线，改变端口 VLAN。',
               )
+            : campus
+              ? tr('Drag a device or tap it to cycle VLANs.', '拖动设备，或点击切换 VLAN。')
             : swap
               ? tr(
                   'Drag to a zone or use ← / → on a focused computer.',
@@ -352,7 +382,7 @@ function App() {
                   return
                 }
                 void cam.open(() => {
-                  if (team || swap) start('learn')
+                  if (p.kind !== 'learn') start('learn')
                 })
               }}
             >
@@ -393,12 +423,13 @@ function App() {
             <button
               key={l}
               data-id={l}
+              aria-label={titles[i]}
               aria-current={index === i ? 'page' : undefined}
               onClick={() => {
                 if (i !== index) start(l)
               }}
             >
-              <b>0{i + 1}</b> {titles[i]}
+              <b>0{i + 1}</b><span className="full-name">{titles[i]}</span><span className="short-name">{compactTitles[i]}</span>
             </button>
           ))}
           <button
@@ -456,17 +487,17 @@ function App() {
               </button>
             </div>
           </section>
-          <aside>
+          <aside className={campus ? 'campus-aside' : undefined}>
             <div className="kicker">
               <b>
-                {task.toUpperCase()} 0{index + 1} / 03
+                {task.toUpperCase()} 0{index + 1} / 0{lessons.length}
               </b>
               <span>
-                {swap ? 'VLAN 30' : tr('Puzzle ', '第 ') + (round + 1) + ' / ' + (team ? 20 : 18)}
+                {swap ? 'VLAN 30' : (campus ? tr('Case ', '案例 ') : tr('Puzzle ', '第 ')) + (round + 1) + ' / ' + rounds}
               </span>
             </div>
             <div className="meter">
-              {ids(3).map((i) => (
+              {ids(lessons.length).map((i) => (
                 <i className={i <= index ? 'fill' : ''} key={i} />
               ))}
             </div>
@@ -482,6 +513,8 @@ function App() {
                       )
                     : passed
                       ? solution
+                      : campus
+                        ? [tr('Protect the server', '隔离成绩服务器'), tr('Separate the guest', '隔离访客'), tr('Split a shared lab', '拆分共享网络')][round]
                       : swap
                         ? tr('Swap without contact', '始终保持隔离')
                         : team
@@ -496,7 +529,7 @@ function App() {
                   )
                 : playing
                   ? tr(
-                      'One broadcast from PC ' + source + '. Watch each switch decision.',
+                      'One broadcast from ' + device(p.source) + '. Watch each switch decision.',
                       '从 ' + source + ' 发出广播，观察交换机逐个判断。',
                     )
                   : review
@@ -566,6 +599,7 @@ function App() {
             )}
             {(edit || passed) && (
               <>
+                {campus ? <CampusAudit g={g} zh={zh} send={send} /> :
                 <div className="rows">
                   {swap
                     ? c.map((v, i) => (
@@ -602,7 +636,7 @@ function App() {
                             </span>
                           </div>
                         ))}
-                </div>
+                </div>}
                 <div className="score">
                   {tr('Moves', '已移动')} <b data-id="moves">{g.moves}</b> <em />{' '}
                   {tr('Minimum', '最少')} <b>{cost ?? tr('Unreachable', '无解')}</b>
@@ -665,6 +699,8 @@ function App() {
                       : edit
                         ? tr('Check network', '验证配置')
                         : swap
+                          ? tr('Try campus network', '挑战校园网络')
+                          : campus && round + 1 === rounds
                           ? tr('Back to lesson 1', '返回第一课')
                           : tr('Next puzzle', '下一题')}
                 <I id={predict ? 'wave' : 'arrow'} />
@@ -712,6 +748,20 @@ function App() {
         </footer>
         {cam.live && <CameraMeter zh={zh} meter={cam.meter} />}
       </div>
+      <dialog ref={cameraEntry} aria-labelledby="camera-guide">
+        <h2 id="camera-guide">{tr('Set up your paper cards', '准备实体纸卡')}</h2>
+        <p>{tr('Print A, B and C with their white borders. In the camera view, place A and C on the left and B on the right.',
+          '打印 A、B、C 三张卡并保留白边。按镜头中的画面摆放，A、C 在左，B 在右。')}</p>
+        <p>{tr('Camera mode is experimental. Video stays on your device. You can also play without a camera.',
+          '实体模式仍在试验中。视频只在设备上处理，也可以直接使用虚拟桌面。')}</p>
+        <div className="entry-options">
+          <button className="primary" onClick={() => {
+            cameraEntry.current?.close()
+            void cam.open(() => {})
+          }}><I id="camera" />{tr('Start camera', '开启相机')}</button>
+          <button onClick={() => cameraEntry.current?.close()}>{tr('Use virtual desk', '使用虚拟桌面')}</button>
+        </div>
+      </dialog>
       <dialog ref={dialog}>
         <h2>PaperNet · {tr('Field guide', '实验指南')}</h2>
         <p>
@@ -724,6 +774,12 @@ function App() {
           {tr(
             'Choose an answer, watch the frame, then move a PC. Tap to cycle zones, drag, or focus a PC and use arrow keys. Use all three zones in the migration puzzle.',
             '先预测，再观察，最后调整。可点击电脑循环切换、拖动到新区域，或按 Tab 选中后用方向键移动。迁移题可借用第三个分区。',
+          )}
+        </p>
+        <p>
+          {tr(
+            'Campus models layer 2 broadcasts only. Choose a sender to test each group. A real school also needs routing policies and access controls.',
+            '校园挑战只模拟二层广播。可切换发送方检查各组。真实校园网络还需路由策略和访问控制。',
           )}
         </p>
         <p>

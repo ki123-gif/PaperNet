@@ -1,5 +1,6 @@
 import { useRef, useState, type Dispatch, type PointerEvent, type CSSProperties } from 'react'
 import { name, ids, members, trace, vlan, type Game, type Event } from './engine'
+import { GradeServer, role } from './Campus'
 import type { useLabCamera } from './camera'
 type XY = { x: number; y: number }
 type Drag = XY & { id: number; moved: boolean; startX: number; startY: number }
@@ -15,6 +16,14 @@ function layout(c: number[], i: number, count: number): XY {
   const v = c[i],
     group = members(c, v),
     k = group.indexOf(i)
+  if (count === 3 && c.length === 5) {
+    const x = (v + 0.5) / count
+    if (group.length > 3) return {
+      x: x + (group.length === 5 && k === 4 ? 0 : k % 2 ? 0.081 : -0.081),
+      y: (group.length === 5 ? 0.435 : 0.53) + Math.floor(k / 2) * 0.215,
+    }
+    return { x, y: group.length === 1 ? 0.64 : group.length === 2 ? 0.49 + k * 0.315 : 0.412 + k * 0.23 }
+  }
   if (count === 3) return { x: (v + 0.5) / count, y: 0.68 }
   const cx = v === 0 ? 0.234 : 0.766
   if (group.length > 3) {
@@ -43,7 +52,8 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
     if (hit) return { x: hit.x, y: hit.y }
     return drag && drag.id === i && drag.moved ? drag : layout(c, i, p.count)
   })
-  const center = { x: 0.5, y: p.count === 3 ? 0.32 : 0.52 }
+  const campus = p.kind === 'campus'
+  const center = { x: 0.5, y: campus ? 0.217 : p.count === 3 ? 0.32 : 0.52 }
   function down(i: number, e: PointerEvent<HTMLButtonElement>) {
     if (!canMove || !e.isPrimary || e.button !== 0 || drag) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -85,7 +95,7 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
         (live ? 'live ' : '') +
         (compact ? 'compact ' : '') +
         (packed ? 'packed ' : '') +
-        (p.count === 3 ? 'swap' : '')
+        (campus ? 'swap campus' : p.count === 3 ? 'swap' : '')
       }
     >
       <div className="surface" ref={area} style={{ '--ratio': cam?.ratio } as CSSProperties}>
@@ -113,7 +123,9 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
               sy = center.y * 600
             const event = visible.find((e) => e.port === i)
             const d =
-              p.count === 3
+              campus
+                ? 'M500 ' + sy + ' C500 ' + (sy + 90) + ' ' + (X + (c[i] === 1 ? (i % 2 ? 85 : -85) : 0)) + ' ' + (Y - 100) + ' ' + X + ' ' + Y
+              : p.count === 3
                 ? 'M500 192 C500 310 ' + X + ' 270 ' + X + ' ' + Y
                 : 'M' +
                   sx +
@@ -196,13 +208,16 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
           const event = visible.find((e) => e.port === i)
           const uri = icons?.[i]?.[c[i]]
           const active = drag?.id === i && drag.moved
+          const groupSize = members(c, c[i]).length
+          const label = campus ? name(i) + ' · ' + role(i, zh) : 'PC ' + name(i)
           return (
             <button
               type="button"
               key={i}
               data-host={name(i)}
-              aria-label={'PC ' + name(i) + ', ' + vlan(c[i])}
-              className={'host v' + c[i] + (active ? ' moving' : '') + (i === highlight ? ' changed' : '')}
+              aria-label={label + ', ' + vlan(c[i])}
+              title={campus ? label : undefined}
+              className={'host v' + c[i] + (campus && groupSize >= 3 ? ' dense' : '') + (active ? ' moving' : '') + (i === highlight ? ' changed' : '')}
               style={{ left: pct(x), top: pct(y) }}
               disabled={!canMove}
               onPointerDown={(e) => down(i, e)}
@@ -220,7 +235,7 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
               }}
             >
               <div className="pcbody">
-                {uri ? (
+                {campus && i === 1 ? <GradeServer /> : uri ? (
                   <img alt="" draggable={false} src={uri} />
                 ) : (
                   <div className="monitor">
@@ -231,7 +246,7 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
               </div>
               <span className="station">
                 <i />
-                PC {name(i)}
+                {campus ? <>{name(i)}<span className="role-text">{role(i, zh)}</span></> : label}
               </span>
               {phase === 'predict' && i === p.source && (
                 <span className="sender">{zh ? '发送方' : 'SENDER'}</span>

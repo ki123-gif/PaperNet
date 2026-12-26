@@ -1,20 +1,34 @@
-# PaperNet · VLAN Lab · 0.5.0
+# PaperNet · VLAN Lab · 0.6.0
 
 **Predict a broadcast, change the network, and explain what changed.** PaperNet is a small learning tool for students who have access to a browser but may not have a managed switch. Drag a virtual PC or move a printed marker on a desk. A card’s position selects the VLAN assigned to a simulated access port.
 
-[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Virtual demo · v0.4.0](release/PaperNet-Walkthrough.mp4) · [English captions](release/PaperNet-Walkthrough.en.srt) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Watch the 150-second demo](release/PaperNet-Showcase.mp4) · [English captions](release/PaperNet-Showcase.en.srt) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
 
-![The working browser app with the initial prediction hidden](docs/desktop.png)
+**Quick start.** Download the project, keep the files in `release` together and open [index.html](release/index.html). The bilingual start page links to the lab, campus challenge, camera instructions and self-check. The English walkthrough has on-screen captions and no audio. A labeled synthetic camera stream demonstrates how the detector responds to missing markers. Physical tests and student results are pending.
+
+![PaperNet start page with three paper markers and a switch](docs/home.png)
+
+## Campus network
+
+Open **Campus challenge**. A guest sees broadcasts from a grade server. Change the sender to inspect another device or press **Broadcast** to watch each switch decision. In the first case, move server B to VLAN 10 and student D to VLAN 20. The teacher alone now receives B’s broadcast. Try the next two incidents with the same three goals.
+
+A and B form the staff group, C and D form the student group, and E is the only guest. The engine checks every pair. Swapping the VLAN labels preserves the grouping. The model covers broadcasts on a single layer 2 switch. Real access to a server depends on additional policies and controls.
+
+![Campus challenge and sender picker](docs/campus.png)
+
+[Campus challenge at phone width](docs/campus-mobile.png)
 
 ## Optional self-check
 
-To start without seeing the lab's rule or an example, open [PaperNet-Self-Check.html](release/PaperNet-Self-Check.html) with `PaperNet-Lab.html` in the same folder. A fresh browser page at `index.html#self-check` also works with a local server. From the ordinary lab, select **Self-check** (the clipboard on narrow screens). Entering stops any camera stream. Leaving restores the previous virtual puzzle.
+To start without seeing the lab's rule or an example, open [PaperNet-Self-Check.html](release/PaperNet-Self-Check.html) with `PaperNet-Lab.html` in the same folder. With a local server, link directly to `PaperNet-Lab.html#self-check` in the review package. For a trial, use this direct entry before showing the illustrated home page or the demo. From the ordinary lab, select **Self-check** (the clipboard on narrow screens). Entering stops any camera stream. Leaving restores the previous virtual puzzle.
 
 1. Choose I → II or II → I. Predict the receivers, choose a single port change and explain both decisions aloud.
 2. Solve at least one practice puzzle. For a classroom trial, plan ten minutes and record the actual time. Practice gives immediate feedback. The two assessed starting layouts are excluded from the 14 practice puzzles.
 3. Answer a different question. Both scores and explanations appear after the second submission. Only two correct decisions count as a fully correct question. A human observer can assess the spoken explanation separately.
 
 The app counts whole seconds while the page is visible. It keeps answers in memory until exit or refresh. **Save results as CSV** downloads one paired record without names, recordings or timestamps. With consent, a facilitator can place original exports in a private folder and run `npm run study:report -- ../work/trials` from `app` using Node 26. The report checks scores and prints aggregate counts and median times. Each file counts once, so check for repeated participants. See the [field protocol](docs/FIELD-TEST.md). No student outcomes have been measured.
+
+**Classroom report.** Open [PaperNet-Report.html](release/PaperNet-Report.html), switch to English if needed and select unedited CSV files together. The browser and the command-line tool use the same validator. Both recompute correct answers from each choice. The page reports the four paired outcomes, individual question scores, order, median time, hints and reported difficulties. Repeated rows need review. Oral counts are optional human observations. Blank counts stay unmeasured. Use **Print or save PDF** to save an aggregate copy. The page does not upload or store the responses. [Report introduction](docs/classroom-report.png)
 
 ![The self-check introduction and choice of question order](docs/self-check.png)
 
@@ -41,8 +55,9 @@ The review uses the scored path, so undone moves and rejected attempts do not ap
 | First broadcast | Predict, observe, then meet all three pairwise requirements. Eighteen unsolved combinations from three targets and eight assignments. | One move for every starting puzzle |
 | Group five PCs | Make ABC and DE two separate groups. Twenty starting assignments selected from 32 possibilities. | Two moves. Try B and E in the first puzzle. |
 | Safe migration | Swap A and B while preserving their isolation on every step. The final VLAN numbers matter here. | Three moves. A to 30, B to 10, A to 20 is one solution. |
+| Campus network | Separate staff, students and guest. Try a different sender to inspect each VLAN. | Two, three and three moves for cases 1–3. |
 
-The first two challenges accept an exchange of VLAN labels. The third enforces assigned destinations. The two advanced challenges are virtual. One press of **Undo** removes the last virtual move from the scored path. **Reset** starts the current puzzle over.
+The first two challenges and the campus cases accept equivalent VLAN labels. Safe migration enforces assigned destinations. Only the first exercise supports printed cards. One press of **Undo** removes the last virtual move from the scored path. **Reset** starts the current puzzle over.
 
 | A common mistake | Verified one-move solution |
 | --- | --- |
@@ -95,7 +110,11 @@ Run `npm run test:soak` separately to hold three synthetic cards in view for ten
 
 ### Prepare the local review package
 
-From `app`, run `npm run review:local`. This rebuilds both HTML files, checks them against the reviewed copies in `release`, then prints a new folder under `work/reviews`. If either copy differs, inspect it and update the corresponding release file after testing. The package includes only the lab, entry points, A4 PDF, captioned walkthrough, subtitles and a file manifest. The manifest records each file's size and SHA-256 digest. The extra `index.html` is a copy of the student lab for static hosting under a subdirectory. Keep the two self-check files together. The script performs no deployment.
+From `app`, run `npm run review:local`. This rebuilds the lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
+
+Run `npm run review:serve` to preview a fresh package on the same computer at `http://127.0.0.1:4196/`. Use Ctrl+C to stop it. For a static host, use only the contents of the generated PaperNet folder. Keep the private draft, responses and work files out of public hosting.
+
+The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. The 0.6.0 recording uses `node tools/rehearse.mjs` from `app` with the lab and report built and the Playwright Chromium shell installed. It writes raw browser video to `work/rehearsal` with an automated pointer and the test marker stream. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
 
 ## How it works
 

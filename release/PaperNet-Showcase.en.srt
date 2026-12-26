@@ -1,0 +1,107 @@
+1
+00:00:00,000 --> 00:00:06,000
+I am competing in the College/University division. This is PaperNet.
+
+2
+00:00:06,000 --> 00:00:11,000
+How can a student explore VLANs without a managed switch?
+
+3
+00:00:11,000 --> 00:00:15,000
+Three PCs share a switch. Will B receive a broadcast from A?
+
+4
+00:00:15,000 --> 00:00:20,000
+Watch the switch. It filters B and forwards the frame to C.
+
+5
+00:00:20,000 --> 00:00:25,000
+A and C share VLAN 10. B belongs to VLAN 20.
+
+6
+00:00:25,000 --> 00:00:30,000
+Connect A and B while keeping C separate. What if we move B?
+
+7
+00:00:30,000 --> 00:00:35,000
+B gets the frame, but so does C. We check every pair.
+
+8
+00:00:35,000 --> 00:00:40,000
+Undo that change. Move A to VLAN 20 instead.
+
+9
+00:00:40,000 --> 00:00:43,000
+One change connects A and B and isolates C.
+
+10
+00:00:43,000 --> 00:00:49,000
+This synthetic camera feed tests the same lab with three printable marker IDs.
+
+11
+00:00:49,000 --> 00:00:55,000
+Marker position sets a simulated access port’s VLAN. Frames stay on this device.
+
+12
+00:00:55,000 --> 00:01:01,000
+Cover C in the test feed. Verification pauses until all three markers return.
+
+13
+00:01:01,000 --> 00:01:06,000
+The detector waits for three stable readings. Moving A counts as one change.
+
+14
+00:01:06,000 --> 00:01:10,000
+This checks the code. A real desk and printed cards still need testing.
+
+15
+00:01:10,000 --> 00:01:16,000
+A school separates staff, students and guests. Can you spot the problem?
+
+16
+00:01:16,000 --> 00:01:22,000
+B is the grade server. Its broadcast reaches E, the guest.
+
+17
+00:01:22,000 --> 00:01:28,000
+Move B to the teacher’s VLAN. Student D can still receive the broadcast.
+
+18
+00:01:28,000 --> 00:01:34,000
+Move D to the student VLAN. Now only the teacher receives frames from B.
+
+19
+00:01:34,000 --> 00:01:40,000
+Each move changes one port. Breadth-first search finds a shortest solution.
+
+20
+00:01:40,000 --> 00:01:45,000
+Replay the saved states to see which pairs changed at each step.
+
+21
+00:01:45,000 --> 00:01:51,000
+Now swap two ports. The first attempt would put them in the same VLAN.
+
+22
+00:01:51,000 --> 00:01:57,000
+Park A in VLAN 30, move B, then move A. The two stay isolated throughout.
+
+23
+00:01:57,000 --> 00:02:02,000
+React and TypeScript use the same rules for moves, hints and verification.
+
+24
+00:02:02,000 --> 00:02:08,000
+Students can try two different questions before and after practice.
+
+25
+00:02:08,000 --> 00:02:15,000
+Each question asks for a prediction, one port change and an explanation.
+
+26
+00:02:15,000 --> 00:02:23,000
+The offline report rechecks anonymous exports. We have no student results yet.
+
+27
+00:02:23,000 --> 00:02:30,000
+Try the virtual lab offline. No sign-in or camera required.
