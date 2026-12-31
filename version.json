@@ -4,8 +4,8 @@
   "files": [
     {
       "name": "index.html",
-      "bytes": 256734,
-      "sha256": "d068fe44cca478a8682bc6b7659d3f2f2d55dcaf1b502ccd1fee57b568051b62"
+      "bytes": 256733,
+      "sha256": "35712b26d56207398e2f6b32e0693cf5bc23a220ead9e8b96d6cde65f4fa9c08"
     },
     {
       "name": "PaperNet-Lab.html",
@@ -24,8 +24,8 @@
     },
     {
       "name": "PaperNet-Report.html",
-      "bytes": 242180,
-      "sha256": "a9433d5ddbdddf4f0765e66bb0135042999fbfe7d3115999b85ce6b1797ff1fd"
+      "bytes": 242179,
+      "sha256": "c827573b008f81fc491081dc893c5105e37b9b45ba0ec046200706982f75ca44"
     },
     {
       "name": "PaperNet-Cards.pdf",
@@ -39,8 +39,8 @@
     },
     {
       "name": "PaperNet-Showcase.en.srt",
-      "bytes": 2661,
-      "sha256": "9a6c5508f75318fdc081be8ba99c463ee58f71881490714375e4df1acfebbaca"
+      "bytes": 2660,
+      "sha256": "f1b7cead31e5b47db5d91777fd3187ba6cf2c13c492a9feaa77ce0735f534af7"
     }
   ]
 }
