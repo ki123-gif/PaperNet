@@ -177,3 +177,102 @@ dialog.move-review {
     padding-block: 2px;
   }
 }
+
+.route-toggle { margin-left: auto }
+.route-toggle button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: #1647c3;
+  background: #edf3ff;
+  font: 600 14px 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+dialog.move-review.comparing[open] { display: block }
+.route-example {
+  padding: 20px 24px 24px;
+  background: #f6f8fc;
+  border-top: 1px solid #e0e6ef;
+}
+.route-example small {
+  font: 700 12px Consolas, monospace;
+  letter-spacing: 1.1px;
+  color: #2150cc;
+}
+.route-example h3 {
+  margin: 8px 0 0;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -.65px;
+}
+.route-example p { font-size: 14px; margin: 6px 0 0 }
+.route-order {
+  padding: 14px 18px;
+  background: white;
+  border: 1px solid var(--border);
+  margin-top: 14px;
+  border-radius: 14px;
+}
+.route-order h4 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 16px }
+.route-order h4 span {
+  background: #e7efff;
+  color: #1748bb;
+  padding: 4px 9px;
+  border-radius: 16px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.route-order ol {
+  margin: 10px 0;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 28px;
+}
+.route-order li { position: relative; text-align: center; color: #516681; font-size: 13px; font-weight: 600 }
+.route-order li + li::before {
+  content: '→'; position: absolute; bottom: 12px; left: -28px;
+  width: 28px; font: 600 18px/1 Arial; color: #6d80a0;
+}
+.route-order li strong {
+  display: grid;
+  place-items: center;
+  color: #384c68;
+  background: #edf1f8;
+  min-height: 44px;
+  font: 700 19px Consolas, monospace;
+  border-radius: 9px;
+  margin-top: 6px;
+}
+.route-order li:nth-child(2) strong { color: #984512; background: #fff0d7 }
+.route-order li:last-child strong { color: #00694b; background: #dff7ef }
+@media (max-width: 550px) {
+  .move-review .review-head:has(.route-toggle) { padding-inline: 10px 4px; gap: 2px }
+  .review-head:has(.route-toggle) h2 { font-size: 15px }
+  .route-toggle button { font-size: 12px; padding-inline: 8px }
+  .route-example { padding: 14px 10px }
+  .route-example h3 { font-size: 21px }
+  .route-example p { font-size: 13px }
+  .route-order { padding: 12px 8px; margin-top: 10px }
+  .route-order h4 { font-size: 15px }
+  .route-order ol { gap: 18px }
+  .route-order li { font-size: 11px }
+  .route-order li strong { font-size: 16px; min-height: 36px }
+  .route-order li + li::before { bottom: 11px; width: 18px; left: -18px; font-size: 14px }
+}
+@media (max-height: 510px) and (min-width: 710px) {
+  .route-example { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px 12px; padding: 8px 14px 12px }
+  .route-example > :is(h3, small, p) { grid-column: 1 / -1; margin: 0 }
+  .route-example h3 { font-size: 18px }
+  .route-example p { font-size: 12px }
+  .route-order { margin-top: 2px; padding: 10px }
+  .route-order ol { margin: 6px 0; gap: 20px }
+  .route-order li { font-size: 11px }
+  .route-order li + li::before { width: 20px; left: -20px; bottom: 8px }
+  .route-order li strong { margin-top: 4px; min-height: 34px }
+}
+@media (max-width: 550px) and (max-height: 610px) {
+  .route-example { padding-block: 6px }
+  .route-order { padding-block: 8px }
+  .route-order ol { margin-block: 6px }
+}

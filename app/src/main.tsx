@@ -351,7 +351,7 @@ function App() {
     <>
       <header>
         <div className="wrap head">
-          <div className="logo">
+          <a className="logo" href={checking ? undefined : import.meta.env.DEV ? './home.html' : './index.html'} aria-label={checking ? undefined : tr('PaperNet home','返回 PaperNet 首页')}>
             <svg width="39" height="36" viewBox="0 0 42 36" aria-hidden="true">
               <path fill="#244fea" d="M2 31 9 3l14 10L38 2l2 30-18-7z" />
               <path fill="#719afa" d="M9 3l14 10-21 18z" />
@@ -359,7 +359,7 @@ function App() {
               <path fill="#3465fb" d="M38 2l2 30-18-7z" />
             </svg>
             PaperNet
-          </div>
+          </a>
           {!checking && <div className="toggle">
             <button
               data-id="virtual"
@@ -754,6 +754,7 @@ function App() {
           '打印 A、B、C 三张卡并保留白边。按镜头中的画面摆放，A、C 在左，B 在右。')}</p>
         <p>{tr('Camera mode is experimental. Video stays on your device. You can also play without a camera.',
           '实体模式仍在试验中。视频只在设备上处理，也可以直接使用虚拟桌面。')}</p>
+        <p>{tr('No printer? On a second screen, open the home page, select Card display and aim the camera at that screen. Avoid glare.','没有打印机？在另一台设备的首页选“全屏纸卡”，把相机对准屏幕。注意避开反光。')}</p>
         <div className="entry-options">
           <button className="primary" onClick={() => {
             cameraEntry.current?.close()

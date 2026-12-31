@@ -1,107 +1,103 @@
 1
 00:00:00,000 --> 00:00:06,000
-I am competing in the College/University division. This is PaperNet.
+College/University division · PaperNet turns a desk into a networking lab.
 
 2
-00:00:06,000 --> 00:00:11,000
-How can a student explore VLANs without a managed switch?
+00:00:06,000 --> 00:00:12,000
+No managed switch? Try three cards. Can only B receive the broadcast from A?
 
 3
-00:00:11,000 --> 00:00:15,000
-Three PCs share a switch. Will B receive a broadcast from A?
+00:00:12,000 --> 00:00:18,000
+Moving B looks right. But now C gets the broadcast too.
 
 4
-00:00:15,000 --> 00:00:20,000
-Watch the switch. It filters B and forwards the frame to C.
+00:00:18,000 --> 00:00:24,000
+The detector reads the actual pixels of these simulated cards.
 
 5
-00:00:20,000 --> 00:00:25,000
-A and C share VLAN 10. B belongs to VLAN 20.
+00:00:24,000 --> 00:00:28,000
+Cover C. Without three stable markers, the lab pauses its decision.
 
 6
-00:00:25,000 --> 00:00:30,000
-Connect A and B while keeping C separate. What if we move B?
+00:00:28,000 --> 00:00:33,000
+Reveal C, then move A across the divider.
 
 7
-00:00:30,000 --> 00:00:35,000
-B gets the frame, but so does C. We check every pair.
+00:00:33,000 --> 00:00:37,000
+A and B now share a VLAN. Only B receives the broadcast.
 
 8
-00:00:35,000 --> 00:00:40,000
-Undo that change. Move A to VLAN 20 instead.
+00:00:37,000 --> 00:00:42,000
+No printer? Display the cards on a second screen for a camera to read.
 
 9
-00:00:40,000 --> 00:00:43,000
-One change connects A and B and isolates C.
+00:00:42,000 --> 00:00:46,000
+This synthetic camera stream exercises the same detector as a webcam.
 
 10
-00:00:43,000 --> 00:00:49,000
-This synthetic camera feed tests the same lab with three printable marker IDs.
+00:00:46,000 --> 00:00:51,000
+C is the only receiver at first. Watch the switch check each port.
 
 11
-00:00:49,000 --> 00:00:55,000
-Marker position sets a simulated access port’s VLAN. Frames stay on this device.
+00:00:51,000 --> 00:00:57,000
+Now move the marker for A. Three stable frames confirm the change.
 
 12
-00:00:55,000 --> 00:01:01,000
-Cover C in the test feed. Verification pauses until all three markers return.
+00:00:57,000 --> 00:01:01,000
+The lab counts one move and checks it against the shortest solution.
 
 13
 00:01:01,000 --> 00:01:06,000
-The detector waits for three stable readings. Moving A counts as one change.
+The grade server is broadcasting to a guest. Can we isolate the guest?
 
 14
-00:01:06,000 --> 00:01:10,000
-This checks the code. A real desk and printed cards still need testing.
+00:01:06,000 --> 00:01:12,000
+B and E share a VLAN. Receiving a broadcast does not imply access to grades.
 
 15
-00:01:10,000 --> 00:01:16,000
-A school separates staff, students and guests. Can you spot the problem?
+00:01:12,000 --> 00:01:19,000
+Move server B first and student D would briefly receive its broadcasts.
 
 16
-00:01:16,000 --> 00:01:22,000
-B is the grade server. Its broadcast reaches E, the guest.
+00:01:19,000 --> 00:01:25,000
+Move student D first and no new receiver joins. The guest still hears B.
 
 17
-00:01:22,000 --> 00:01:28,000
-Move B to the teacher’s VLAN. Student D can still receive the broadcast.
+00:01:25,000 --> 00:01:33,000
+Apply the change to D. Then move B into the teacher’s VLAN.
 
 18
-00:01:28,000 --> 00:01:34,000
-Move D to the student VLAN. Now only the teacher receives frames from B.
+00:01:33,000 --> 00:01:38,000
+Only the teacher receives B. All three groups now meet their goals.
 
 19
-00:01:34,000 --> 00:01:40,000
-Each move changes one port. Breadth-first search finds a shortest solution.
+00:01:38,000 --> 00:01:44,000
+Replay the repair and compare both orders. Each takes two moves.
 
 20
-00:01:40,000 --> 00:01:45,000
-Replay the saved states to see which pairs changed at each step.
+00:01:44,000 --> 00:01:50,000
+Same final network, different receivers along the way. Which order would you pick?
 
 21
-00:01:45,000 --> 00:01:51,000
-Now swap two ports. The first attempt would put them in the same VLAN.
+00:01:50,000 --> 00:01:56,000
+A self-check pairs two different questions with practice in between.
 
 22
-00:01:51,000 --> 00:01:57,000
-Park A in VLAN 30, move B, then move A. The two stay isolated throughout.
+00:01:56,000 --> 00:02:03,000
+Choose the receivers and a port change. Explain why before seeing the answer.
 
 23
-00:01:57,000 --> 00:02:02,000
-React and TypeScript use the same rules for moves, hints and verification.
+00:02:03,000 --> 00:02:10,000
+Teachers can review anonymous exports locally. Student outcomes are unmeasured.
 
 24
-00:02:02,000 --> 00:02:08,000
-Students can try two different questions before and after practice.
+00:02:10,000 --> 00:02:16,000
+React and TypeScript run the lab. Canvas reads the markers locally.
 
 25
-00:02:08,000 --> 00:02:15,000
-Each question asks for a prediction, one port change and an explanation.
+00:02:16,000 --> 00:02:22,000
+ChatGPT and Codex helped with planning, code, testing and demo production.
 
 26
-00:02:15,000 --> 00:02:23,000
-The offline report rechecks anonymous exports. We have no student results yet.
-
-27
-00:02:23,000 --> 00:02:30,000
-Try the virtual lab offline. No sign-in or camera required.
+00:02:22,000 --> 00:02:30,000
+Move a card. Follow a broadcast. Explain who gets it and why.

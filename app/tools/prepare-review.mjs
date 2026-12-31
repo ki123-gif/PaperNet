@@ -16,7 +16,7 @@ for (const name of [
   if (!bytes.length) throw new Error('Empty release file ' + name)
   files.set(name, bytes)
 }
-for (const [name, build] of [['PaperNet-Lab.html', 'index.html'], ['PaperNet-Field.html', 'field/field.html'], ['PaperNet-Report.html', 'report/report.html']]) {
+for (const [name, build] of [['index.html', 'home/home.html'], ['PaperNet-Lab.html', 'index.html'], ['PaperNet-Field.html', 'field/field.html'], ['PaperNet-Report.html', 'report/report.html']]) {
   const file = files.get(name)
   if (!file.equals(read('app/dist/' + build))) throw new Error('Review the changed build before packaging ' + name)
   if (!file.includes('<!-- Bundled software licenses')) throw new Error('Missing license notices in ' + name)
@@ -27,7 +27,7 @@ if (!files.get('PaperNet-Cards.pdf').subarray(0, 5).equals(Buffer.from('%PDF-'))
   throw new Error('Invalid card sheet')
 if (!files.get('PaperNet-Showcase.mp4').subarray(4, 8).equals(Buffer.from('ftyp')))
   throw new Error('Invalid demo file')
-if (!files.get('PaperNet-Showcase.en.srt').includes('00:02:30,000'))
+if (!files.get('PaperNet-Showcase.en.srt').includes('ChatGPT') || !files.get('PaperNet-Showcase.en.srt').includes('00:02:30,000'))
   throw new Error('Review the 150-second caption track')
 
 const captions = files.get('PaperNet-Showcase.en.srt').toString().split(/\r?\n/)
@@ -39,13 +39,13 @@ for (const link of home.matchAll(/href="\.\/([^"#]+)(?:#[^"]*)?"/g)) {
 }
 for (const path of ['PaperNet-Lab.html#campus', 'PaperNet-Lab.html#self-check', 'PaperNet-Lab.html#camera',
                     'PaperNet-Field.html', 'PaperNet-Report.html', 'PaperNet-Showcase.mp4']) {
-  if (!home.includes('./' + path + '"')) throw new Error('Missing entry ' + path)
+  if (!home.includes('./' + path)) throw new Error('Missing entry ' + path)
 }
 const parent = join(root, 'work', 'reviews')
 mkdirSync(parent, { recursive: true })
 const dir = join(mkdtempSync(join(parent, 'candidate-')), 'PaperNet')
 mkdirSync(dir)
-const manifest = { version, walkthroughVersion: '0.6.0', files: [] }
+const manifest = { version, walkthroughVersion: version, files: [] }
 for (const [name, bytes] of files) {
   writeFileSync(join(dir, name), bytes)
   manifest.files.push({ name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') })

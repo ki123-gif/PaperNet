@@ -1,4 +1,9 @@
-# AI assistance record · 0.6.0
+# AI assistance record · 0.7.0
+
+## 2026-12-31 · Interactive home page, campus comparisons and field notes
+
+ChatGPT and Codex assisted with planning, implementing the visual card puzzle and second-screen view, comparing repairs, validating field logs, writing tests and preparing the release. Codex used the app’s rendered interface to create the cover, screenshots and walkthrough. Playwright supplied the pointer movements and a labeled synthetic camera feed. The video includes AI disclosure. Human review is needed for the actual division, individual contributions, prior work, physical evidence and claims about learners. No camera footage or learner results were collected.
+
 
 ## 2026-12-26 · Campus network, report and review materials
 

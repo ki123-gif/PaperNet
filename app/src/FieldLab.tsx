@@ -9,6 +9,7 @@ import { soakMinutes, minuteMs, soakReport, type FieldMode } from './field'
 import { CameraCycles, saveReport } from './CameraCycles'
 import './style.css'
 import './field.css'
+import { FieldEvidence } from './FieldEvidence'
 
 // The preparation diagram uses the same 6×6 marker dictionary as the A4 print sheet.
 const cardImages = [0, 1, 2].map(id => {
@@ -119,6 +120,8 @@ function FieldLab() {
   const cam = useLabCamera(g, send)
   const [mode, setMode] = useState<FieldMode>('actions')
   const [cycling, setCycling] = useState(false)
+  const [reviewing, setReviewing] = useState(() => location.hash === '#evidence')
+  const reviewEntry = useRef<HTMLButtonElement>(null)
   const [run, setRun] = useState<Run | null>(null)
   const [now, setNow] = useState(0)
   const frames = useRef(0)
@@ -198,6 +201,7 @@ function FieldLab() {
     : '等待三张卡对齐'
   const heading = !cam.live ? '摆好三张纸卡' : home ? '已对齐，可以开始' : '请对齐纸卡'
   return <>
+    <div hidden={reviewing}>
     <header><div className="wrap head">
       <div className="logo">
         <svg width="39" height="36" viewBox="0 0 42 36" aria-hidden="true">
@@ -212,11 +216,20 @@ function FieldLab() {
       <button className="field-text" disabled={cam.live || cam.waiting} onClick={() => window.print()}>打印 A4 纸卡</button>
     </div></header>
     <div className="wrap field">
+      <div className="field-toolbar">
       <div className="field-options" role="group" aria-label="验收项目">
         {([['actions', '纸卡动作'], ['soak', '10 分钟长测'], ['cycles', '相机开关 5 次']] as const)
           .map(([key, label]) => <button key={key} data-mode={key} aria-pressed={mode === key}
             disabled={!!run || cam.live || cam.waiting || cycling}
             onClick={() => { reset(); setMode(key) }}>{label}</button>)}
+      </div>
+      <button data-id="evidence" ref={reviewEntry} className="field-text"
+        disabled={cam.waiting || cam.live || active} onClick={() => setReviewing(true)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 3h10l4 4v14H5zM9 17v-3m3 3V9m3 8v-5"/>
+        </svg>汇总报告
+      </button>
       </div>
       {mode === 'actions' && <ol className="field-stages">
         {stages.map(([label, count, done], i) => <li key={label} aria-current={phase === i && !finished ? 'step' : undefined}>
@@ -293,9 +306,17 @@ function FieldLab() {
             </button>}
         </aside>
       </main>
-      <p className="field-foot">PaperNet 0.6.0 · 仅在本机处理视频，不录音、不保存图像。计数无法区分模拟画面和真实纸卡。</p>
+      <p className="field-foot">PaperNet 0.7.0 · 仅在本机处理视频，不录音、不保存图像。计数无法区分模拟画面和真实纸卡。</p>
     </div>
-    <PrintCards />
+    </div>
+    {reviewing ? <FieldEvidence onBack={() => {
+      if (location.hash === '#evidence') {
+        try { history.replaceState(null, '', location.href.split('#')[0]) }
+        catch { /* File previews may restrict history. The local controls still work. */ }
+      }
+      setReviewing(false)
+      requestAnimationFrame(() => reviewEntry.current?.focus())
+    }}/> : <PrintCards />}
   </>
 }
 createRoot(document.getElementById('root')!).render(<FieldLab />)

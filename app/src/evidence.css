@@ -1,0 +1,68 @@
+.field-toolbar, .ev-line, .ev-upload, .ev-verdict, .ev-choice, .ev-segments, .ev-meta, .ev-guide > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.field-toolbar, .ev-line, .ev-upload { justify-content: space-between }
+.field-toolbar > button { margin-left: auto; padding: 0 12px; border: 1px solid #cbd9f6; background: #fff; border-radius: 10px }
+.field-evidence { width: min(94%, 950px); margin: 0 auto 34px; font-size: 14px; color: #153358 }
+.field-evidence h1 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.5px; margin: 16px 0 24px }
+.field-evidence h2 { font-size: 18px }
+.field-evidence h3 { margin: 0 0 6px; font-size: 16px }
+.field-evidence p { font-size: 14px; line-height: 1.6 }
+.ev-line { flex-wrap: wrap; gap: 8px }
+.ev-line small { margin-right: auto; color: var(--muted); font: 14px Consolas, monospace }
+.ev-guide, .ev-upload, .ev-pane { padding: 20px 24px; background: white; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px }
+.ev-upload { background: linear-gradient(105deg,#e1ecff,#e1f6ef); border-color: #d6e4f5; gap: 16px }
+.ev-upload label { display: grid; place-items: center; flex: none; min-height: 44px; position: relative; overflow: hidden; font-size: 14px; cursor: pointer }
+.ev-upload label:focus-within { outline: 3px solid #4c7cff; outline-offset: 3px }
+.ev-upload button { flex: none }
+.ev-upload input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer }
+.ev-guide > div { margin: 20px 0; align-items: start }
+.ev-guide > div b { background: #edf3ff; color: #2353ba; padding: 10px; border-radius: 9px; font: bold 16px Consolas, monospace }
+.ev-guide > p { color: #2856b5; padding-top: 14px; border-top: 1px solid var(--border) }
+.ev-verdict, .ev-segments, .ev-meta { flex-wrap: wrap; gap: 8px }
+.ev-verdict { margin-top: 22px }
+.ev-verdict strong { font-size: 16px; margin-right: auto }
+.ev-verdict span, .ev-state[data-review=true] { color: #8c490a; background: #fff0d5; font-size: 13px }
+.ev-verdict span, .ev-state { border-radius: 7px; padding: 5px 9px; font-weight: 600 }
+.ev-state { color: #155e54; background: #dcf6ef }
+.field-evidence .ev-caution { margin: 10px 0 16px }
+.ev-figures { display: flex; margin: 15px 0 8px; gap: 14px; flex-wrap: wrap }
+.ev-figures div { flex: 1 1 auto }
+.ev-figures dt, .field-evidence .ev-note { color: var(--muted); font-size: 13px }
+.ev-figures dd { margin: 4px 0 0; font: bold 19px/1.35 Consolas, monospace }
+.ev-segments { font-size: 13px; gap: 4px; margin-bottom: 8px }
+.ev-segments b { font: 600 13px/1.3 Consolas, monospace; padding: 4px 7px; border-radius: 6px; color: #166555; background: #e3f6ed; white-space: nowrap }
+.ev-segments [data-ok=false] { background: #ffeed7; color: #88410b }
+.ev-meta { padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px; gap: 10px 24px }
+.ev-choice { gap: 8px; color: #4c607d }
+.ev-choice b { display: none }
+.ev-choice select { font: inherit; font-weight: 600; color: #2453ad; padding: 7px; border-radius: 8px; background: #f6f9ff; border: 1px solid #c9d8f6; min-height: 44px }
+.field-evidence > button.primary { padding: 0 24px }
+@media (max-width: 670px) {
+  .field-toolbar { flex-wrap: wrap; gap: 0; margin-bottom: 9px }
+  .field-toolbar > button { padding-inline: 9px }
+  .ev-upload { align-items: flex-start; flex-wrap: wrap; gap: 8px }
+  .ev-upload p { flex-basis: 100% }
+  .ev-guide, .ev-pane, .ev-upload { padding: 15px }
+  .ev-figures { display: grid; grid-template-columns: 1fr 1fr }
+  .ev-figures dd { font-size: 17px }
+  .ev-choice { width: 100%; justify-content: space-between }
+  .ev-choice select { font-size: 16px; max-width: 68% }
+  .field-evidence > button.primary { width: 100% }
+}
+@media print {
+  #root > .field-evidence:not(.print) { display: block !important; width: 100%; margin: 0; print-color-adjust: exact }
+  .field-evidence .ev-noprint, .ev-choice select { display: none }
+  .field-evidence h1 { font-size: 20pt; margin: 0 0 8px }
+  .field-evidence h2 { font-size: 13pt }
+  .field-evidence p, .ev-figures dt, .ev-choice { font-size: 9.5pt }
+  .ev-verdict { margin: 0 }
+  .ev-choice b { display: block; color: #162e51 }
+  .ev-figures { display: flex; margin: 10px 0 5px }
+  .ev-figures dd { font-size: 12pt }
+  .ev-pane { break-inside: avoid; padding: 14px; margin-bottom: 10px }
+  .ev-choice { width: auto }
+  .ev-meta { padding-top: 7px; margin-top: 7px }
+}

@@ -1,4 +1,26 @@
-# PaperNet 交接 · 2026-12-26 · v0.6.0 冲奖开发
+# PaperNet 交接 · 2026-12-31 · v0.7.0
+
+**[公开试玩](https://ki123-gif.github.io/PaperNet/)** · [校园挑战](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#campus) · [150 秒演示](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [展示封面](docs/PaperNet-Cover.png) · [验收结果](docs/TEST-REPORT.md)
+
+## 现场演示建议
+
+1. 在首页点 B。B 收到了，C 却仍然能收到。重置后点 A，观察接收方如何从 C 变成 B。切到“查看识别”，遮住 C 再恢复。若没有打印机，可用另一块屏幕打开[全屏纸卡](https://ki123-gif.github.io/PaperNet/#cards)。
+2. 打开校园案例一，在实际移动前预演。先调整服务器 B 会让学生 D 短暂收到广播。先调整 D 则让访客 E 多接收一步。完成两步后验收，在复盘中对比两条路线。请解释为什么最少步数无法判断两条路线的中间影响。
+3. 讲清原型范围。模型只讨论单台二层交换机下的广播接收方。能够收到广播不能证明可以读取服务器数据。
+
+## 仍需真实记录
+
+- 用[纸卡验收](https://ki123-gif.github.io/PaperNet/PaperNet-Field.html)测一次实际打印卡。按[现场记录表](docs/FIELD-TEST.md)完成动作、十分钟长测和五轮相机开关。在[现场报告](https://ki123-gif.github.io/PaperNet/PaperNet-Field.html#evidence)分别标注输入来源，打印或保存 PDF。屏幕展示、合成视频与实拍纸卡分开记录。
+- 邀请 5–10 名自愿参与的初学者，直接打开[自测](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#self-check)，避免提前展示答案。轮换两种题序，经同意每人一份 CSV。用[课堂报告](https://ki123-gif.github.io/PaperNet/PaperNet-Report.html)看前后均正确、仅前测正确、仅后测正确、均错误的人数。记录口头解释，保留失败案例。
+- 暂按执行书的 College/University 组制作视频。本人核对实际组别、在读资格、账号、分工、原型和 AI 披露。未代报名、提交 Devpost 或核实工作坊出席。
+
+## 发布范围
+
+GitHub Pages 从独立的 [gh-pages 提交](https://github.com/ki123-gif/PaperNet/commit/b1a0681eb1f9640a4ae8f518015ec61a0bd2c70a) 发布。线上 8 个内容文件与[版本清单](https://ki123-gif.github.io/PaperNet/version.json)已用匿名请求逐字节核对。更新 main 后需单独检查站点版本。离线包 `work/PaperNet-Review-0.7.0.zip`、参赛草稿 `release/SUBMISSION-DRAFT.md`、答辩练习 `work/PaperNet-Interview-0.7.md` 和原始试用数据均不随站点公开。
+
+---
+
+## 历史交接 · 2026-12-26 · v0.6.0 冲奖开发
 
 **本地入口**　[双语首页](release/index.html) · [学生实验](release/PaperNet-Lab.html) · [150 秒演示](release/PaperNet-Showcase.mp4) · [英文字幕](release/PaperNet-Showcase.en.srt) · [直接自测](release/PaperNet-Self-Check.html) · [课堂报告](release/PaperNet-Report.html) · [纸卡验收](release/PaperNet-Field.html)
 

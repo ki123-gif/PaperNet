@@ -1,26 +1,41 @@
-# PaperNet · VLAN Lab · 0.6.0
+# PaperNet · VLAN Lab · 0.7.0
 
-**Predict a broadcast, change the network, and explain what changed.** PaperNet is a small learning tool for students who have access to a browser but may not have a managed switch. Drag a virtual PC or move a printed marker on a desk. A card’s position selects the VLAN assigned to a simulated access port.
+**Can you move one card so only B hears A?** PaperNet lets students experiment with a network before they have access to a managed switch. Try a browser puzzle, then move the same three markers on paper. Each card changes the VLAN assigned to one simulated switch port.
 
-[Download the offline lab](https://github.com/ki123-gif/PaperNet/raw/refs/heads/main/release/PaperNet-Lab.html) · [Printable cards](release/PaperNet-Cards.pdf) · [Watch the 150-second demo](release/PaperNet-Showcase.mp4) · [English captions](release/PaperNet-Showcase.en.srt) · [Test report](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+**[Play now](https://ki123-gif.github.io/PaperNet/)** · [Watch 2 min 30 s](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [Print A4 cards](release/PaperNet-Cards.pdf) · [English captions](release/PaperNet-Showcase.en.srt) · [Test results](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
 
-**Quick start.** Download the project, keep the files in `release` together and open [index.html](release/index.html). The bilingual start page links to the lab, campus challenge, camera instructions and self-check. The English walkthrough has on-screen captions and no audio. A labeled synthetic camera stream demonstrates how the detector responds to missing markers. Physical tests and student results are pending.
+[![PaperNet • three cards and one switch. Play the one-move challenge](docs/PaperNet-Cover.png)](https://ki123-gif.github.io/PaperNet/)
 
-![PaperNet start page with three paper markers and a switch](docs/home.png)
+## A 60-second tour
 
-## Campus network
+1. **Move B.** B gets the broadcast, but C still gets it too. Reset and try A. The card labels, packet paths and list of receivers update together. Use touch, drag or the arrow keys.
+2. **Choose Scanner, then Cover C.** The answer disappears. The detector samples the displayed marker pixels and needs three stable readings to resume. The opening puzzle uses no camera or login.
+3. **[Open Campus challenge](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#campus).** Can you stop the guest receiving the grade server’s broadcasts? Preview a move, compare the alternative and apply one change at a time. A preview costs no moves.
 
-Open **Campus challenge**. A guest sees broadcasts from a grade server. Change the sender to inspect another device or press **Broadcast** to watch each switch decision. In the first case, move server B to VLAN 10 and student D to VLAN 20. The teacher alone now receives B’s broadcast. Try the next two incidents with the same three goals.
+[Desktop](docs/home.png) · [手机界面](docs/mobile-home.png) · [Occlusion](docs/occlusion.png) · [Move preview](docs/campus-preview.png)
 
-A and B form the staff group, C and D form the student group, and E is the only guest. The engine checks every pair. Swapping the VLAN labels preserves the grouping. The model covers broadcasts on a single layer 2 switch. Real access to a server depends on additional policies and controls.
+## Two moves. Different consequences.
 
-![Campus challenge and sender picker](docs/campus.png)
+After solving the first campus case, open **Review moves** and compare both orders. Both reach the shortest solution. The intermediate recipients of broadcasts from server B differ.
 
-[Campus challenge at phone width](docs/campus-mobile.png)
+| First change | Start | After one change | After both changes |
+| --- | --- | --- | --- |
+| Move B to VLAN 10 | Guest E | Teacher A and student D | Teacher A |
+| Move D to VLAN 20 | Guest E | Guest E | Teacher A |
+
+The first order removes E sooner but introduces a new receiver. The second keeps E for one more step. Ask a student which order they prefer and what they are trying to prevent. The model covers a single switch and broadcast delivery. Server permissions and access to records are separate questions.
+
+![The two orders as computed by PaperNet, alongside the learner’s own order](docs/campus-routes.png)
+
+Try the other two campus incidents. A and B form the staff group, C and D form the student group, and E is the only guest. The engine checks every pair, so swapping the VLAN labels preserves a correct grouping. [Campus on mobile](docs/campus-mobile.png)
+
+## Offline and evidence
+
+Download the repository, keep the files in `release` together and open [index.html](release/index.html). The English and Chinese interface runs locally. The silent video has English captions and labels its synthetic camera input. Printed cards, real devices and learning outcomes still need field testing. For an unbiased first question, start with [the direct self-check](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#self-check) before showing the home puzzle.
 
 ## Optional self-check
 
-To start without seeing the lab's rule or an example, open [PaperNet-Self-Check.html](release/PaperNet-Self-Check.html) with `PaperNet-Lab.html` in the same folder. With a local server, link directly to `PaperNet-Lab.html#self-check` in the review package. For a trial, use this direct entry before showing the illustrated home page or the demo. From the ordinary lab, select **Self-check** (the clipboard on narrow screens). Entering stops any camera stream. Leaving restores the previous virtual puzzle.
+To start without seeing the lab's rule or an example, open [PaperNet-Self-Check.html](release/PaperNet-Self-Check.html) with `PaperNet-Lab.html` in the same folder. With a local server, link directly to `PaperNet-Lab.html#self-check` in the review package. For a trial, use this direct entry before showing the interactive home page or the demo. From the ordinary lab, select **Self-check** (the clipboard on narrow screens). Entering stops any camera stream. Leaving restores the previous virtual puzzle.
 
 1. Choose I → II or II → I. Predict the receivers, choose a single port change and explain both decisions aloud.
 2. Solve at least one practice puzzle. For a classroom trial, plan ten minutes and record the actual time. Practice gives immediate feedback. The two assessed starting layouts are excluded from the 14 practice puzzles.
@@ -65,7 +80,7 @@ The first two challenges and the campus cases accept equivalent VLAN labels. Saf
 
 ## Camera lab · experimental
 
-Print the supplied A4 sheet at actual size and keep the white borders. Use a local server on the same device or an HTTPS page. Select **Camera lab** and allow video. The first puzzle expects A and C on the left and B on the right in the camera image. Hold still until all three are detected. Predict first, then move a card during the editing step. Only the three-PC lesson uses camera input. Switching to the camera from an advanced exercise opens the first lesson on successful permission.
+Print the supplied A4 sheet at actual size and keep the white borders. Alternatively, open [Card display](https://ki123-gif.github.io/PaperNet/#cards) on a second screen, point the camera at its three markers and tap A to move it. Reflections, focus and display flicker can affect recognition. Use a local server on the same device or an HTTPS page. Select **Camera lab** and allow video. The first puzzle expects A and C on the left and B on the right in the camera image. Hold still until all three are detected. Predict first, then move a card during the editing step. Only the three-PC lesson uses camera input. Switching to the camera from an advanced exercise opens the first lesson on successful permission.
 
 Only the language preference uses local storage. Frames are processed in the browser. There is no backend, microphone request, frame upload or recording in the app. Switching back to the virtual desk stops the stream and keeps the current three-PC configuration. Real lighting and print reliability still require a physical trial. See [现场记录表](docs/FIELD-TEST.md).
 
@@ -82,6 +97,8 @@ Use `npm run build:field` in `app` to create `dist/field/field.html`. Run it aft
 Two other checks are available before you open the camera. Choose **10 分钟长测** to log per-minute detection counts, missed cards, moves and refresh rate over ten minutes. Choose **相机开关 5 次** for five manually started sessions. Each session requires an aligned layout, ended video tracks and a detached player. A human must still check the physical camera indicator and note any device heating. JSON reports stay on the device unless the operator shares them.
 
 Run `npm run test:field:soak` in `app` for a ten-minute, real-time test of the field page with a synthetic video source. This is separate from the student lab endurance check.
+
+[Camera field notes](https://ki123-gif.github.io/PaperNet/PaperNet-Field.html#evidence) reads up to three JSON exports from one setup. It flags missing or inconsistent measurements and separates manual observations from measured counts. Mark the source of each input and print the summary before closing the tab. The software cannot verify physical provenance.
 
 ## Build from source
 
@@ -110,11 +127,11 @@ Run `npm run test:soak` separately to hold three synthetic cards in view for ten
 
 ### Prepare the local review package
 
-From `app`, run `npm run review:local`. This rebuilds the lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
+From `app`, run `npm run review:local`. This rebuilds the interactive home page, lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
 
 Run `npm run review:serve` to preview a fresh package on the same computer at `http://127.0.0.1:4196/`. Use Ctrl+C to stop it. For a static host, use only the contents of the generated PaperNet folder. Keep the private draft, responses and work files out of public hosting.
 
-The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. The 0.6.0 recording uses `node tools/rehearse.mjs` from `app` with the lab and report built and the Playwright Chromium shell installed. It writes raw browser video to `work/rehearsal` with an automated pointer and the test marker stream. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
+The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. For 0.7.0, build all four pages and install the Playwright Chromium shell. Run `node tools/rehearse.mjs` then `node tools/render-demo.mjs` from `app` with FFmpeg and libass available. The scripts write local video under `work/showcase-070`, using a scripted pointer, a synthetic stream and the published English captions. The encoder refuses to overwrite a previous MP4. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
 
 ## How it works
 

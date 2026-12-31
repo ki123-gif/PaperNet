@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { useCards } from './cards'
+import { evidenceFixture } from '../tests/evidence-fixture'
 
 const url = new URL('../dist/field/field.html', import.meta.url).href
 const id = (p: Page, key: string) => p.locator('[data-id="' + key + '"]')
@@ -180,4 +181,68 @@ test('a cancelled soak and a rotated camera each preserve an incomplete report',
     expect(await readDownload(page, 'soak')).toMatchObject({ complete: false, status: reason, minutes: [] })
     await id(page, 'restart').click()
   }
+})
+
+test('offline evidence, manual source, print, invalid replacements and clean return', async ({ page }) => {
+  const { actions, cycles, soak } = evidenceFixture()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await id(page, 'evidence').click()
+  const area = page.locator('.field-evidence')
+  const select = (...values: unknown[]) =>
+    area.locator('input[type=file]').evaluate((input: HTMLInputElement, texts) => {
+      const transfer = new DataTransfer()
+      texts.forEach((text,i) => transfer.items.add(new File([text], 'private-' + i + '.json')))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, values.map(v => JSON.stringify(v)))
+  await expect(area).toBeVisible()
+  await expect(area.locator('.ev-pane')).toHaveCount(0)
+  await select(soak, actions, cycles)
+  await expect(area.locator('.ev-verdict')).toContainText('来源待核对')
+  await expect(area.locator('.ev-verdict')).toContainText('存在异常')
+  await expect(area.locator('.ev-segments [data-ok=false]')).toHaveText('8 !')
+  await expect(area).not.toContainText('private-')
+  await area.locator('.ev-pane').first().locator('select').selectOption('2')
+  await expect(area.locator('.ev-verdict')).toContainText('包含模拟输入')
+  const last = area.locator('.ev-pane').last()
+  await last.locator('select').first().selectOption('1')
+  await last.locator('select').last().selectOption('2')
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(area.locator('.ev-verdict')).toContainText('Contains simulated input')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.emulateMedia({ media: 'print' })
+  await expect(area).toBeVisible()
+  await expect(area.getByText('Stayed on', { exact: true }).last()).toBeVisible()
+  await expect(area.locator('.ev-upload')).toBeHidden()
+  await expect(page.locator('.print')).toHaveCount(0)
+  await page.emulateMedia({ media: 'screen' })
+  await select(actions, actions)
+  await expect(area.getByRole('alert')).toContainText('same check')
+  await expect(area.locator('.ev-verdict')).toHaveCount(0)
+  await select(soak, { ...actions, correct: 0 })
+  await expect(area.getByRole('alert')).toContainText('rejected')
+  await select(cycles)
+  await expect(area.locator('.ev-verdict')).toContainText('Partial set')
+  await expect(last.locator('select')).toHaveCount(1)
+  await page.getByText('Clear', { exact: true }).click()
+  await expect(area.locator('.ev-pane')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to checks' }).click()
+  await expect(id(page, 'evidence')).toBeFocused()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.print article svg')).toHaveCount(3)
+  await expect(page.locator('.print article svg').first()).toBeVisible()
+})
+
+test('offline evidence direct link leaves a partial camera log intact', async ({ page }) => {
+  await page.goto(url + '#evidence')
+  await page.reload()
+  await expect(page.locator('.field-evidence')).toBeVisible()
+  await page.getByText('返回纸卡验收').click()
+  await expect(page).toHaveURL(url)
+  await start(page)
+  await expect(id(page, 'evidence')).toBeDisabled()
+  await id(page, 'stop').click()
+  await id(page, 'evidence').click()
+  await page.getByText('返回纸卡验收').click()
+  await expect(id(page, 'export')).toBeVisible()
 })
