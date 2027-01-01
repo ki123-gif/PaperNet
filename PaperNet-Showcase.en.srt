@@ -4,7 +4,7 @@ College/University division · PaperNet turns a desk into a networking lab.
 
 2
 00:00:06,000 --> 00:00:12,000
-No managed switch? Try three cards. Can only B receive the broadcast from A?
+No switch at school? Follow A’s broadcast. How can we send it to B alone?
 
 3
 00:00:12,000 --> 00:00:18,000
@@ -12,7 +12,7 @@ Moving B looks right. But now C gets the broadcast too.
 
 4
 00:00:18,000 --> 00:00:24,000
-The detector reads the actual pixels of these simulated cards.
+Switch views. The detector reads the pixels of these simulated cards.
 
 5
 00:00:24,000 --> 00:00:28,000
@@ -92,7 +92,7 @@ Teachers can review anonymous exports locally. Student outcomes are unmeasured.
 
 24
 00:02:10,000 --> 00:02:16,000
-React and TypeScript run the lab. Canvas reads the markers locally.
+Three.js renders the desk. Canvas reads the markers locally.
 
 25
 00:02:16,000 --> 00:02:22,000

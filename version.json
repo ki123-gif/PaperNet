@@ -1,16 +1,16 @@
 {
-  "version": "0.7.0",
-  "walkthroughVersion": "0.7.0",
+  "version": "0.8.0",
+  "walkthroughVersion": "0.8.0",
   "files": [
     {
       "name": "index.html",
-      "bytes": 256733,
-      "sha256": "35712b26d56207398e2f6b32e0693cf5bc23a220ead9e8b96d6cde65f4fa9c08"
+      "bytes": 1261018,
+      "sha256": "596a93938ff6088c2fd02cf23ed433f9a832ab50dd26679cdd667f36003a6b9b"
     },
     {
       "name": "PaperNet-Lab.html",
-      "bytes": 810603,
-      "sha256": "b43a5c9ad573b57db57e6034c95e8af2fbc25e5c6df8eb096b4e3e6d9c76d3da"
+      "bytes": 1132676,
+      "sha256": "1639d0283c9ed62863132ea163a966debf11f9a08871ca3c3e68379d66abbd54"
     },
     {
       "name": "PaperNet-Self-Check.html",
@@ -19,8 +19,8 @@
     },
     {
       "name": "PaperNet-Field.html",
-      "bytes": 301972,
-      "sha256": "1f277ae1876969f63487862cad1d4764c1af886d3469672e6b477410009bc4e2"
+      "bytes": 302246,
+      "sha256": "2ca3ac1274ffe936b4ee7f7cfa88cfbf6bc6a810b538bb223bbc20941039c64d"
     },
     {
       "name": "PaperNet-Report.html",
@@ -34,13 +34,13 @@
     },
     {
       "name": "PaperNet-Showcase.mp4",
-      "bytes": 4509035,
-      "sha256": "84cb4c638547826f44b3ce82ae8f95206432f156ed2d6cad77aba80ee5613cc6"
+      "bytes": 5328593,
+      "sha256": "044459cf7e17e83993e4836c3a59a65320be21bc7872f4a6566d656715e8b78a"
     },
     {
       "name": "PaperNet-Showcase.en.srt",
-      "bytes": 2660,
-      "sha256": "f1b7cead31e5b47db5d91777fd3187ba6cf2c13c492a9feaa77ce0735f534af7"
+      "bytes": 2659,
+      "sha256": "058470f7ea3ae4a49650b44bdd9967aafac1a415872340ee669ffccf54ef04be"
     }
   ]
 }
