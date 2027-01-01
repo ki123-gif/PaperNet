@@ -354,7 +354,9 @@ function Home() {
       <a href="./PaperNet-Field.html">{tr('Camera checks','纸卡验收')}</a>
       <a href="./PaperNet-Report.html">{tr('Classroom report','课堂报告')}</a>
       <a href="./PaperNet-Showcase.en.srt" download>{tr('Captions','英文字幕')}</a>
-      <a href="https://github.com/ki123-gif/PaperNet">GitHub ↗</a>
+      <a href="https://github.com/ki123-gif/PaperNet" target="_blank" rel="noopener noreferrer"
+        aria-label={tr('GitHub (opens in a new tab)','GitHub（在新标签页打开）')}
+        title={tr('Open GitHub in a new tab','在新标签页打开 GitHub')}>GitHub ↗</a>
     </footer>}
   </div>
 }

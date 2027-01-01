@@ -2,6 +2,27 @@ import { test, expect } from '@playwright/test'
 
 const home = new URL('../dist/home/home.html', import.meta.url).href
 
+test('GitHub opens a separate tab without changing the current experiment', async ({ page, context }) => {
+  const repository = 'https://github.com/ki123-gif/PaperNet'
+  await context.route(repository, route => route.fulfill({ contentType: 'text/html', body: '<title>PaperNet</title>' }))
+  await page.goto(home)
+  await page.locator('[data-card=A]').press('ArrowRight')
+  const result = page.locator('[data-id=recipients]')
+  await expect(result).toHaveText('B')
+  const link = page.getByRole('link', { name: /GitHub/ })
+  await expect(link).toHaveAttribute('href', repository)
+  await expect(link).toHaveAttribute('target', '_blank')
+  const opened = context.waitForEvent('page')
+  await link.click()
+  const tab = await opened
+  await expect(tab).toHaveURL(repository)
+  await expect(tab).toHaveTitle('PaperNet')
+  expect(await tab.evaluate(() => window.opener === null)).toBe(true)
+  await tab.close()
+  await expect(page).toHaveURL(home)
+  await expect(result).toHaveText('B')
+})
+
 test('the first puzzle scans every layout, including both crowded sides, without media permission', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', {
     get() { document.documentElement.dataset.unexpectedCamera = 'yes'; throw Error('No camera') }
