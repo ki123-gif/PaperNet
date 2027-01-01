@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
-const root = new URL('../../work/showcase-070/', import.meta.url)
+const root = new URL('../../work/showcase-080/', import.meta.url)
 const out = fileURLToPath(root)
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
@@ -29,17 +29,35 @@ async function click(loc) {
   await loc.click()
 }
 const primary = () => click(id('primary'))
+// Title and end slates sit beside the functioning desk. Removing the slate
+// reveals the normal interactive page in the same browser recording.
 const cover = end => page.evaluate(end => {
-  const card = document.createElement('div')
-  card.id = 'cover'
-  card.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:28px;background:radial-gradient(circle at 20% 15%,#dceaff,transparent 52%),radial-gradient(circle at 89% 90%,#cff5e8,transparent 46%),#f6f9ff;color:#122947;font-family:Segoe UI, sans-serif'
-  card.innerHTML = '<div style="font-size:23px;letter-spacing:4px;font-weight:700;color:#3359b5">COSMO HACKS 2026</div>'+
-   '<div style="display:flex;align-items:center;gap:24px;font-size:114px;line-height:1.25;font-weight:750;letter-spacing:-6px"><svg viewBox="0 0 42 36" width="132"><path fill="#244fea" d="M2 31 9 3l14 10L38 2l2 30-18-7z"/><path fill="#719afa" d="M9 3l14 10-21 18z"/><path fill="#1439ba" d="M23 13l15-11-16 23L2 31z"/></svg>PaperNet</div>'+
-   '<div style="font-size:39px;margin-bottom:28px">Turn any desk into a networking lab.</div>'+
-   '<div style="font-size:32px;border-radius:42px;background:#2153e9;color:#fff;padding:14px 38px;font-weight:600">'+
-    (end ? 'ki123-gif.github.io/PaperNet/' : 'College/University Division')+'</div>'
-  document.body.append(card)
-}, end)
+  const board=document.querySelector('.hero')
+  const card=document.createElement('div')
+  card.id='cover'
+  const logo=document.querySelector('.brand').cloneNode(true)
+  card.innerHTML=`<style>
+    body:has(#cover){background:linear-gradient(110deg,#fff,#eaf1ff 60%,#dcf8ef)}
+    body:has(#cover) :is(header,footer,.copy,.tools,.links,.heading){display:none}
+    body:has(#cover) .hero{height:100vh;grid-template-columns:39fr 61fr;gap:2.5%}
+    body:has(#cover) .hero .pad{align-self:center}
+    #cover{display:grid;gap:31px;justify-items:start;color:#132343}
+    #cover .brand{font-size:86px;letter-spacing:-5px;gap:12px}
+    #cover svg{width:96px}
+    #cover p{font-size:45px;line-height:1.14;font-weight:640;letter-spacing:-1.75px;color:#172e52}
+    #cover em{color:#2255e7;font-style:normal}
+    #cover b{font-size:24px;background:#2255e7;color:#fff;padding:13px 24px;border-radius:13px}
+  </style><b>${end?'Try the lab':'College/University Division'}</b>`
+  card.append(logo)
+  const line=document.createElement('p')
+  line.innerHTML=end?'One card. <em>One move.</em>':'Turn any desk into<br/>a <em>networking lab.</em>'
+  card.append(line)
+  const text=document.createElement('div')
+  text.style.cssText='font:700 23px Consolas;letter-spacing:1px;color:#345077'
+  text.textContent=end?'ki123-gif.github.io/PaperNet/':'COSMO HACKS 2026   /   v0.8'
+  card.append(text)
+  board.prepend(card)
+},end)
 const pointer = () => page.evaluate(() => {
     const pointer = document.createElement('div')
     pointer.style.cssText = 'width:22px;height:22px;border-radius:100%;border:3px solid white;background:#2153e9;box-shadow:0 0 0 6px #2153e933,0 2px 5px #2345;position:fixed;left:-60px;top:-60px;z-index:900;pointer-events:none;transition:transform .14s'
@@ -49,25 +67,34 @@ const pointer = () => page.evaluate(() => {
   })
 try {
   await page.goto(home)
+  await page.locator('.marker-count[data-ready=true]').waitFor()
   await cover(false)
+  await page.screenshot({path:join(out,'title.png')})
   await pointer()
   await at(6)
   await page.locator('#cover').evaluate(el=>el.remove())
+  await at(6.65)
+  await click(id('broadcast'))
   await at(12)
   await click(page.locator('[data-card=B]'))
   await at(18)
   await click(id('reset-desk'))
-  await at(20)
+  await at(19)
+  await click(id('view-paper'))
+  await at(20.8)
   await click(id('scan'))
   await at(24)
   await click(id('cover'))
   await at(28)
   await click(id('cover'))
   await at(30)
-  await click(id('scan'))
+  await click(id('view-3d'))
   await at(32)
   await click(page.locator('[data-card=A]'))
   await page.locator('.solved').waitFor()
+  await at(34)
+  await click(id('trace'))
+  await click(page.locator('[data-step="1"]'))
   await at(37)
   await click(id('cards'))
   await at(42)
@@ -132,7 +159,7 @@ try {
   await page.evaluate(() => {
     const copy = document.querySelector('.copy')
     copy.innerHTML = '<div class="eyebrow">BUILD NOTES</div><h1 style="font-size:56px">Behind<br/><em>PaperNet.</em></h1>' +
-      '<div style="font-size:24px;line-height:1.5;max-width:410px"><b>React + TypeScript</b><br/>Canvas marker detection and a local VLAN rules engine.<br/><br/><b>AI assistance</b><br/>ChatGPT and Codex helped plan, code, test and record the lab.</div>'
+      '<div style="font-size:24px;line-height:1.5;max-width:410px"><b>Three.js + TypeScript</b><br/>Canvas marker detection and a local VLAN rules engine.<br/><br/><b>AI assistance</b><br/>ChatGPT and Codex helped plan, code, test and record the lab.</div>'
   })
   await at(142)
   await cover(true)

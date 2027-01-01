@@ -1,7 +1,7 @@
 {
   "name": "papernet-lab",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "postbuild": "node tools/notices.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
+    "bake:desk": "node tools/bake-hardware.mjs",
     "study:report": "node tools/study-report.mjs",
     "review:local": "npm run build && npm run build:field && npm run build:report && npm run build:home && node tools/prepare-review.mjs",
     "review:serve": "npm run review:local -- --serve",

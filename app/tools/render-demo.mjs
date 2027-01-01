@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const cwd = fileURLToPath(new URL('../../work/showcase-070/',import.meta.url))
+const cwd = fileURLToPath(new URL('../../work/showcase-080/',import.meta.url))
 const list = readFileSync(new URL('../../release/PaperNet-Showcase.en.srt',import.meta.url),'utf8')
   .trim().replaceAll('\r','').split('\n\n')
 const topics = ["PAPERNET","01   PREDICT","FIRST TRY","02   SCAN","OCCLUSION","ONE MOVE","RESULT","TWO SCREENS","03   CAMERA","PREDICTION","TEST IT","ONE MOVE","04   CAMPUS","THE PROBLEM","PREVIEW B","PREVIEW D","APPLY","CHECK","05   COMPARE","TRADE-OFF","06   ASSESS","EXPLAIN","EVIDENCE","07   BUILD","AI ASSISTANCE","TRY IT"]

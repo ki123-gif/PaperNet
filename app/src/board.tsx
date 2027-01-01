@@ -149,17 +149,21 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
               <g key={i} opacity={isFrame && !event ? 0.32 : 1}>
                 <path
                   d={d}
-                  stroke={color}
-                  strokeWidth={active ? 10 : 7}
-                  opacity={active ? 0.19 : 0.08}
+                  stroke={active ? color : '#193962'}
+                  strokeWidth={active ? 12 : 6.8}
+                  transform="translate(0 3)"
+                  opacity={active ? 0.2 : 0.12}
                 />
                 <path
                   d={d}
                   fill="none"
                   stroke={color}
                   strokeDasharray={event?.type === 'filtered' ? '5 5' : undefined}
-                  strokeWidth={active ? 3.8 : 2.3}
+                  strokeWidth={active ? 6.3 : 4.5}
                 />
+                {event?.type !== 'filtered' && (
+                  <path d={d} stroke="#ffffff" opacity={active ? .72 : .38} strokeWidth="1.25" transform="translate(0 -1)" />
+                )}
                 {last?.port === i && active && (
                   <circle r="9" fill="#fff" stroke={color} strokeWidth="4" key={g.step}>
                     <animateMotion
@@ -179,10 +183,10 @@ export function Board({ g, send, cam, zh, icons, highlight }: Props) {
           })}
         </svg>
         <div className="switch" style={{ top: pct(center.y) }}>
-          <div className="lid">SW–01</div>
+          <div className="lid"><i aria-hidden="true" /> SW–01 <i aria-hidden="true" /></div>
           <div className="rack">
             {ids(8).map((i) => (
-              <i className={i < c.length ? 'on' : ''} key={i} />
+              <i className={i < c.length ? 'on' + (i === last?.port ? ' port-' + last.type : '') : ''} key={i} />
             ))}
           </div>
           {last?.type === 'filtered' && (

@@ -1,18 +1,21 @@
-# PaperNet · VLAN Lab · 0.7.0
+# PaperNet · VLAN Lab · 0.8.0
 
-**Can you move one card so only B hears A?** PaperNet lets students experiment with a network before they have access to a managed switch. Try a browser puzzle, then move the same three markers on paper. Each card changes the VLAN assigned to one simulated switch port.
+**Can you move one card so only B hears A?** Send a broadcast across a miniature network, pause at a switch port and change the result with one move. Then try the same challenge with printed cards. Each card changes the VLAN assigned to one simulated switch port.
 
-**[Play now](https://ki123-gif.github.io/PaperNet/)** · [Watch 2 min 30 s](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [Print A4 cards](release/PaperNet-Cards.pdf) · [English captions](release/PaperNet-Showcase.en.srt) · [Test results](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+**[Play PaperNet](https://ki123-gif.github.io/PaperNet/)** · [150-second demo](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [Print A4 cards](release/PaperNet-Cards.pdf) · [English captions](release/PaperNet-Showcase.en.srt) · [Tests](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
 
-[![PaperNet • three cards and one switch. Play the one-move challenge](docs/PaperNet-Cover.png)](https://ki123-gif.github.io/PaperNet/)
+To play offline, keep the files in `release` together and open `index.html` in a browser. The [public version manifest](https://ki123-gif.github.io/PaperNet/version.json) lists the published files and their SHA-256 digests.
+
+![Three model computers connected to a switch. A and C are in the blue VLAN and B is in the green VLAN.](docs/home.png)
 
 ## A 60-second tour
 
-1. **Move B.** B gets the broadcast, but C still gets it too. Reset and try A. The card labels, packet paths and list of receivers update together. Use touch, drag or the arrow keys.
-2. **Choose Scanner, then Cover C.** The answer disappears. The detector samples the displayed marker pixels and needs three stable readings to resume. The opening puzzle uses no camera or login.
-3. **[Open Campus challenge](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#campus).** Can you stop the guest receiving the grade server’s broadcasts? Preview a move, compare the alternative and apply one change at a time. A preview costs no moves.
+1. **Send broadcast.** Pause and select **Check B**. The switch received the frame from A in VLAN 10. It skips B in VLAN 20. Check C to see who receives the frame.
+2. **Move B.** Now both B and C receive it. Reset and move A instead. Use a tap, drag a computer or focus it and press an arrow key. **Step through** the new result.
+3. **Switch to Cards, then Scanner.** Cover C. The answer disappears until all three markers are stable for three samples. The detector reads the drawn pixels. The opening puzzle requires no camera.
+4. **Try campus network.** Compare two ways of repairing the grade server’s network. Apply a change only when you are ready. Previewing costs no moves.
 
-[Desktop](docs/home.png) · [手机界面](docs/mobile-home.png) · [Occlusion](docs/occlusion.png) · [Move preview](docs/campus-preview.png)
+[Step by step](docs/desk-steps.png) · [手机界面](docs/mobile-home.png) · [Occlusion](docs/occlusion.png) · [Move preview](docs/campus-preview.png)
 
 ## Two moves. Different consequences.
 
@@ -110,7 +113,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL shown by Vite. For tests and a self-contained build, use a second terminal in `app`.
+Open the localhost URL printed by Vite for the interactive home page. `/PaperNet-Lab.html`, `/PaperNet-Field.html` and `/PaperNet-Report.html` serve the same lessons and tools during development. Use a second terminal in `app` for the tests and standalone build.
 
 ```sh
 npm test
@@ -131,14 +134,14 @@ From `app`, run `npm run review:local`. This rebuilds the interactive home page,
 
 Run `npm run review:serve` to preview a fresh package on the same computer at `http://127.0.0.1:4196/`. Use Ctrl+C to stop it. For a static host, use only the contents of the generated PaperNet folder. Keep the private draft, responses and work files out of public hosting.
 
-The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. For 0.7.0, build all four pages and install the Playwright Chromium shell. Run `node tools/rehearse.mjs` then `node tools/render-demo.mjs` from `app` with FFmpeg and libass available. The scripts write local video under `work/showcase-070`, using a scripted pointer, a synthetic stream and the published English captions. The encoder refuses to overwrite a previous MP4. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
+The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. For 0.8.0, build all four pages and install the Playwright Chromium shell. Run `node tools/rehearse.mjs` then `node tools/render-demo.mjs` from `app` with FFmpeg and libass available. The scripts write local video under `work/showcase-080`, using a scripted pointer, a synthetic stream and the English captions in `release`. The encoder refuses to overwrite a previous MP4. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
 
 ## How it works
 
 - **Input.** Pointer, touch, keyboard and camera input become requests to change one port. The three 6×6 markers use a custom dictionary. The detector checks candidate quadrilaterals and samples their cells. A center dead zone and three consecutive samples guard against repeated moves.
 - **Rules.** `app/src/engine.ts` evaluates pairs, generates the puzzle sequence with a fixed seed, validates changes and runs breadth-first search. Each legal action costs one. Searching in increasing path length yields a minimum, even if several solutions exist.
 - **Feedback.** The simulation takes a frozen snapshot. The switch receives a frame and evaluates the other ports. One ordered list of events drives the visual path, captions and answer. The order is slowed for teaching.
-- **Display.** `main.tsx` controls the bilingual interface. `board.tsx` renders the desk and SVG wires. `models.ts` renders reusable images once from original Three.js geometry. CSS icons are available without WebGL. [Mobile screenshot](docs/mobile.png)
+- **Display.** `Home.tsx` and `NetworkDesk.tsx` pair a Three.js scene with SVG cables and keyboard controls. `rig.ts` builds the computer and switch geometry. `models.ts` supplies embedded WebP views for the lab and replays. The home puzzle also works with these images when WebGL is unavailable or reduced motion is requested. After changing the models, use `npm run bake:desk` from `app` with Playwright Chromium installed to refresh `src/hardware` before building. [Mobile screenshot](docs/mobile.png)
 - **Scope.** A single layer 2 switch, working links, access ports and no inter-VLAN routing. Moving a real PC does not reconfigure a switch. PaperNet does not run ping, change real equipment, model routing or provide calibrated 3D pose tracking.
 
 The original M0 source and tests remain in [baseline/PaperNet-M0](baseline/PaperNet-M0). [Current status](STATUS.md), [AI assistance](docs/AI-USAGE.md) and [credits](docs/CREDITS.md) describe this build.

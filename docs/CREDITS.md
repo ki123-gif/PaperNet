@@ -1,5 +1,7 @@
 # Sources and notices
 
+- The 0.8.0 desktop uses original geometry, textures and lighting in `app/src/rig.ts` with Three.js, RoundedBoxGeometry and BufferGeometryUtils. A local Chromium render produced 15 computer views and one switch image in WebP format. The same model files support the offline lab and the home page when WebGL is unavailable. The new demo is a Playwright recording of the app with English captions, a scripted pointer and a labeled synthetic camera stream. The QR cover below belongs to the earlier public version.
+
 - The 0.7.0 showcase uses a local Playwright recording, a scripted pointer and the synthetic marker fixture in `app/e2e/cards.ts`. It displays the planned College/University division and labels the synthetic sequence. FFmpeg added the English caption strip and encoded silent H.264 video. The interactive home page redraws the project’s three marker grids on a canvas. The campus grade server is an original inline SVG. The cover uses the running interface and a QR code generated locally with the QRCode implementation bundled with npm’s qrcode-terminal.
 
 - The 0.4.0 walkthrough is an automated Playwright screen recording of the local virtual desk. The pointer indicator, English captions and caption strip were added for the demonstration. FFmpeg encoded the video with no audio. The older short clip shows version 0.2.0.

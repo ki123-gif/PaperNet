@@ -1,4 +1,27 @@
-# PaperNet 交接 · 2026-12-31 · v0.7.0
+# PaperNet 交接 · 2027-01-01 · v0.8.0
+
+**本机试玩**　[3D 实验桌](release/index.html) · [150 秒演示](release/PaperNet-Showcase.mp4) · [A4 纸卡](release/PaperNet-Cards.pdf) · [测试记录](docs/TEST-REPORT.md)
+
+[公开试玩](https://ki123-gif.github.io/PaperNet/) · [站点版本](https://ki123-gif.github.io/PaperNet/version.json) · [v0.8.0 发布提交](https://github.com/ki123-gif/PaperNet/commit/f2ed244beab67287ffe1504862c21c900559792e)。公开站点由独立的 gh-pages 分支提供，保留 8 个文件、版本清单和 .nojekyll。离线使用可下载仓库并打开 `release/index.html`，或解压本机的 `work/PaperNet-Review-0.8.0.zip` 后打开 `PaperNet/index.html`。
+
+## 现场演示
+
+1. 点“发送广播”，暂停后选“检查 B”。让观众解释 B 为什么收不到。再选“检查 C”，对照端口说明和亮起的网线。可用右上角全屏按钮放大实验桌，按 Esc 返回。
+2. 点 B，观察接收方变成 B 和 C。重置，再点 A。切到“纸卡”和“识别”，布局保持不变。遮住 C，判断暂停。恢复后识别器需要三次稳定采样。
+3. 进入“挑战校园网络”，预演并应用两步，验证配置后回看两种顺序。比较先挪服务器时学生 D 短暂收到广播与先挪 D 时访客 E 多收到一步的差别。
+
+**可以复述的原理**　纸卡的位置代表交换机端口所属的 VLAN。A 从哪个 VLAN 发出广播，交换机就只向该 VLAN 的其他端口转发。初始 A 和 C 同组，只挪 B 会让三台电脑同组。改挪 A，A 和 B 同组，C 才会被隔离。接收广播和读取服务器文件是两个不同问题。
+
+## 技术记录与边界
+
+- `Home.tsx` 管理三种视图和播放步骤。`NetworkDesk.tsx` 根据规则引擎的事件绘制路径与设备。静止后停止重复渲染。减少动效或没有 WebGL 时仍可用模型静态图操作。
+- `rig.ts` 定义设备几何体与材质。修改后可在 `app` 运行 `npm run bake:desk`，更新 `src/hardware` 下的 16 张本机渲染图。学生实验和复盘复用这些图，摄像头循环无需逐帧生成模型。
+- 高清演示录自运行中的应用，英文字幕，模拟镜头段显式标注。片头沿用执行书的 College/University 组别，提交前由参赛者核对。尚未向赛事提交任何资料。
+- 下一阶段优先用打印的 A4 卡和真实设备做[现场验收](docs/FIELD-TEST.md)，记录反光、遮挡恢复与识别延迟。当前 3D 桌面不具备实拍空间锚定。学生学习成效仍待自愿试用验证。
+
+---
+
+## 历史交接 · 2026-12-31 · v0.7.0
 
 **[公开试玩](https://ki123-gif.github.io/PaperNet/)** · [校园挑战](https://ki123-gif.github.io/PaperNet/PaperNet-Lab.html#campus) · [150 秒演示](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [展示封面](docs/PaperNet-Cover.png) · [验收结果](docs/TEST-REPORT.md)
 

@@ -1,5 +1,6 @@
 * text=auto eol=lf
 /baseline/** -text
 *.png binary
+*.webp binary
 *.pdf binary
 *.mp4 binary

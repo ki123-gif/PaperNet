@@ -24,12 +24,13 @@ import { SelfCheck } from './SelfCheck'
 import { useLabCamera, PrintCards } from './camera'
 import { CameraMeter } from './meter'
 import { useFullscreen } from './fullscreen'
-import { models } from './models'
+import { icons } from './models'
 import './style.css'
 import './review.css'
 import './study.css'
 import { CampusAudit, role } from './Campus'
 import './campus.css'
+import './lab-finish.css'
 
 const paths = {
   study: 'M9 5H5v16h14V5h-4M9 3h6v4H9z M8 14l3 3 5-6',
@@ -83,9 +84,8 @@ function App() {
   const { expanded, toggle } = useFullscreen()
   const screenLabel = expanded ? tr('Exit full screen', '退出全屏') : tr('Full screen', '全屏实验')
   const [selection, choose] = useState<number[] | null>(null)
-  const [round, setRound] = useState(0),
-    [icons, setIcons] = useState<string[][] | null>(null)
-  const [flat, setFlat] = useState(false)
+  const [round, setRound] = useState(0)
+  const [flat, setFlat] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [checking, setChecking] = useState(() => location.hash === '#self-check')
   const studyButton = useRef<HTMLButtonElement>(null)
   function enterCheck() {
@@ -269,16 +269,6 @@ function App() {
       localStorage.setItem('pn-lang', zh ? 'zh' : 'en')
     } catch {}
   }, [zh])
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        setIcons(models())
-      } catch {
-        setIcons(null)
-      }
-    }, 90)
-    return () => clearTimeout(t)
-  }, [])
   useEffect(() => {
     if (!playing) return
     const t = setTimeout(() => send({ type: 'tick' }), 1050)
@@ -740,11 +730,9 @@ function App() {
               : tr('Virtual desk', '虚拟桌面')}
           </span>
           <span>{tr('Layer 2 switch · No inter-VLAN routing', '二层交换机 · 无跨 VLAN 路由')}</span>
-          {icons && (
-            <button onClick={() => setFlat(!flat)}>
-              {flat ? tr('Use 3D models', '开启立体模型') : tr('Use flat icons', '切换平面图标')}
-            </button>
-          )}
+          <button onClick={() => setFlat(!flat)}>
+            {flat ? tr('Use 3D models', '开启立体模型') : tr('Use flat icons', '切换平面图标')}
+          </button>
         </footer>
         {cam.live && <CameraMeter zh={zh} meter={cam.meter} />}
       </div>

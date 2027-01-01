@@ -13,7 +13,9 @@ const target = new URL(
   process.argv[2] === '--field' ? '../dist/field/field.html' : '../dist/index.html',
   import.meta.url,
 )
-const html = readFileSync(target, 'utf8')
+// Three.js embeds multiline GLSL in the desk bundle. Normalize whitespace
+// on blank lines and #if directives, leaving the license text untouched.
+const html = readFileSync(target, 'utf8').replace(/^([ \t]*#if[ \t].*\S)?[ \t]+$/gm, '$1')
 const mark = '<!-- Bundled software licenses'
 if (!html.includes(mark)) {
   writeFileSync(target, html.replace('</body>', mark + '\n' + notices + '\n-->\n</body>'))

@@ -1,4 +1,10 @@
-# AI assistance record · 0.7.0
+# AI assistance record · 0.8.0
+
+## 2027-01-01 · Interactive 3D desk and step-by-step broadcast
+
+Codex helped design and implement the bilingual desk, geometric models, port-by-port playback, fallback images, navigation and automated tests. It captured the working interface, prepared English captions and recorded the silent walkthrough using Playwright and FFmpeg. The camera segment uses labeled synthetic frames. These materials do not establish real camera reliability or learning outcomes.
+
+For the presentation, explain why the switch skips B at first, why moving B adds a receiver and why moving A instead isolates C. Verify the division on the opening slide and the actual division, authorship and AI use in the submission before publishing.
 
 ## 2026-12-31 · Interactive home page, campus comparisons and field notes
 
