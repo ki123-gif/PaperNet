@@ -287,7 +287,7 @@ function ARLab() {
         </aside>
       </div>
       <div className="foot">
-        <span>{tr('PaperNet 0.9 beta · Marker tracking','PaperNet 0.9 测试版 · 纸卡追踪')}</span>
+        <span>{tr('PaperNet 1.0 beta · Marker tracking','PaperNet 1.0 测试版 · 纸卡追踪')}</span>
         <a href="./PaperNet-Cards.pdf">{tr('A4 markers','打印纸卡')}</a>
         <a href={home+'#cards'}>{tr('Second screen','双屏纸卡')}</a>
         <a href="./PaperNet-Lab.html#camera">{tr('Scored lesson','实体闯关')}<Icon id="arrow"/></a>

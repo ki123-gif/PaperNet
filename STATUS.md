@@ -1,4 +1,25 @@
-# PaperNet 交接 · 2027-01-01 · v0.9.0-beta.1
+# PaperNet 交接 · 2027-01-01 · v1.0.0-beta.1
+
+**[自由实验](release/PaperNet-Free.html)** · [中文录屏](docs/PaperNet-Free-Preview.zh.mp4) · [本机首页](release/index.html) · [验收记录](docs/TEST-REPORT.md)
+
+[公开试玩](https://ki123-gif.github.io/PaperNet/) · [在线自由实验](https://ki123-gif.github.io/PaperNet/PaperNet-Free.html) · [直接做一道预测题](https://ki123-gif.github.io/PaperNet/PaperNet-Free.html#PN1-QA-12-11450) · [发布清单](https://ki123-gif.github.io/PaperNet/version.json) · [Pages 提交 7cc41b4](https://github.com/ki123-gif/PaperNet/commit/7cc41b4993b75a341473e4d4a3d9a76c2994e067)
+
+v1.0.0-beta.1 的公开包含 10 个应用与教学资源文件，另附 version.json。GitHub 仓库保留源码、测试、截图和中文版自由实验短片。
+
+## 一分钟验证“同组却不通”
+
+1. 在双交换机示例中点“记录对比”。A 和 C 都接入 VLAN 10，A 的广播通过互联链路送达 C。
+2. 保持两台设备的接线与 VLAN 不变，取消互联放行的 10。再发一次，广播停在 SW1。广播矩阵的 A → C 显示“链路未放行”。
+3. 保留限制，选中 C 并改接 SW1。C 又能收到广播。这次是本机转发，无需通过互联链路。
+4. 在“分享实验”里载入 `PN1-QA-12-11450`。让同学先猜，再解释为什么 B 能收到而 C 收不到。实验码只包含当前拓扑、端口配置、互联状态、发送方和题型，不记录学生信息。
+
+[中文界面](docs/free-lab.zh.png) · [广播矩阵](docs/free-matrix.png) · [手机界面](docs/free-phone.png)
+
+在 `app` 下运行 `npm run review:serve -- --port=4198` 后访问 `http://127.0.0.1:4198/PaperNet-Free.html`。离线包为 `work/PaperNet-Review-1.0.0-beta.1.zip`。解压后打开 PaperNet 目录中的 index.html。150 秒主视频沿用 v0.8.0，自由实验短片单独保存。
+
+这套模型设有两台交换机、一条无环互联链路、三组 VLAN 和 2 至 5 台电脑。回放按教学顺序拆解广播，不模拟实际时间、路由、端口协商或真实发包。自由实验与 AR 纸卡是两个独立入口。下一轮应使用实体打印纸卡测识别表现，并让初次接触 VLAN 的学生独立预测和解释结果。
+
+## 历史交接 · 2027-01-01 · v0.9.0-beta.1
 
 **[本机 AR 实验](release/PaperNet-AR.html)** · [新版首页](release/index.html) · [测试记录](docs/TEST-REPORT.md) · [真机记录表](docs/FIELD-TEST.md)
 

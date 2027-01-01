@@ -1,4 +1,10 @@
-# AI assistance record · 0.9.0 beta 1
+# AI assistance record · 1.0.0 beta 1
+
+## 2027-01-01 · Free lab
+
+Codex extended the existing VLAN example with a two-switch simulation, experiment codes, a comparison view, a receiver matrix, prediction exercises and responsive controls. It added rule and browser tests and recorded a scripted example on the running page with Chinese captions. The example uses synthetic traffic, no device footage and no student records. Physical usability and learning outcomes still require independent evaluation.
+
+## Earlier record · 0.9.0 beta 1
 
 ## 2027-01-01 · Marker-based AR
 

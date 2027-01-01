@@ -1,5 +1,7 @@
 # Sources and notices
 
+- The 1.0 free lab reuses the project’s rendered switch and computers. SVG paths connect the devices and animate simulated frames. Playwright recorded the working local page with a caption strip and a cursor. FFmpeg encoded the silent MP4. No external images, models, audio or live network data were added.
+
 - The 0.9 beta uses the existing original Three.js models and printed marker dictionary. Canvas drawing creates the synthetic practice tabletop, perspective cards and occlusion tab. The program estimates a camera projection from four detected corners. The separate Chinese preview uses automated interactions on the working sample page and a caption overlay. No physical footage, third-party 3D models or music were used.
 
 - The 0.8.0 desktop uses original geometry, textures and lighting in `app/src/rig.ts` with Three.js, RoundedBoxGeometry and BufferGeometryUtils. A local Chromium render produced 15 computer views and one switch image in WebP format. The same model files support the offline lab and the home page when WebGL is unavailable. The new demo is a Playwright recording of the app with English captions, a scripted pointer and a labeled synthetic camera stream. The QR cover below belongs to the earlier public version.

@@ -1,4 +1,23 @@
-# 验收记录 · PaperNet v0.9.0-beta.1
+# 验收记录 · PaperNet v1.0.0-beta.1
+
+## 2027-01-01 · v1.0 自由实验测试版
+
+[公开试玩](https://ki123-gif.github.io/PaperNet/) · [自由实验](https://ki123-gif.github.io/PaperNet/PaperNet-Free.html) · [Pages 发布提交](https://github.com/ki123-gif/PaperNet/commit/7cc41b4993b75a341473e4d4a3d9a76c2994e067) · [公开文件清单](https://ki123-gif.github.io/PaperNet/version.json)
+
+| 检查 | 结果 |
+| --- | --- |
+| 规则 | TypeScript 通过。Vitest 10 个文件共 43/43。双机例子中每端有 3 种接线和 3 种 VLAN。将双方的 9 × 9 种配置与互联开关、8 种放行组合相乘，共 1,296 组。分别检查双向接收、逐步转发与实验码还原。 |
+| 主流程 | Chromium 与 Firefox 各 45/45。新增 5 项覆盖离线对比与矩阵、增删与拖线、键盘操作、预测、错误实验码、同页切换和手机触控。 |
+| 纸卡验收工具 | Chromium 与 Firefox 各 8/8，使用合成画面。 |
+| 适配 | 修改平板导航后，在 Chromium 下用 21 种宽度分别检查中文和英文首页，导航未超出内容区。两种浏览器各复跑 12 项首页和自由实验用例，均通过。 |
+| 离线 | `npm run review:local` 再次构建六个 HTML 并与 release 逐一比对。解压后核对 11 个文件。两种浏览器分别离线核对清单内 10 项大小和摘要，从首页载入自由实验、回答预测题、放行 VLAN 10，再跳转至 AR 和闯关实验。未观测到 HTTP 请求和页面异常。 |
+| 中文演示 | [26.76 秒录屏](PaperNet-Free-Preview.zh.mp4)，1600 × 1000，H.264，静音。展示正常跨交换机转发、过滤 VLAN 10、改接为本机转发。 |
+
+`work/PaperNet-Review-1.0.0-beta.1.zip` 的 SHA-256 为 `DF418EE7BA37699D5521314A063B4EBD8DC4D689B0C18822EFAA84B189A1C973`。清单中的 150 秒主视频版本为 0.8.0。以上结果只说明软件行为，尚未测量实物识别率、真实手机兼容性或学生学习效果。
+
+## 2027-01-01 · v0.9 公开发布
+
+远端 [main](https://github.com/ki123-gif/PaperNet/commit/e73dcf1f289619a4fcacf6f1a1f6fdc9a05a366a) 和 [gh-pages](https://github.com/ki123-gif/PaperNet/commit/d10f055675e05bb5c45d78fdda97b968cf64f1d2) 已指向对应提交。[公开版本清单](https://ki123-gif.github.io/PaperNet/version.json) 返回 0.9.0-beta.1。逐文件核对带版本查询参数的 10 个在线资源，与 v0.9 验收包一致。首页和 AR 页面另以普通网址核对，摘要相同。
 
 ## 2027-01-01 · 纸卡 AR 测试版
 

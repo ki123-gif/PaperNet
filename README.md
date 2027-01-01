@@ -1,6 +1,21 @@
-# PaperNet · VLAN Lab · 0.9.0 beta 1
+# PaperNet · VLAN Lab · 1.0.0 beta 1
 
-**[Play v0.9 beta](https://ki123-gif.github.io/PaperNet/) · [Open AR cards](https://ki123-gif.github.io/PaperNet/PaperNet-AR.html)** · [Print A4 cards](release/PaperNet-Cards.pdf) · [中文说明](STATUS.md)
+**[Play v1.0 beta](https://ki123-gif.github.io/PaperNet/) · [Open the free lab](https://ki123-gif.github.io/PaperNet/PaperNet-Free.html) · [Open AR cards](https://ki123-gif.github.io/PaperNet/PaperNet-AR.html)** · [Print A4 cards](release/PaperNet-Cards.pdf) · [中文说明](STATUS.md)
+
+## Free lab · 1.0 beta
+
+**[Open the offline lab](release/PaperNet-Free.html)** · [27-second walkthrough in Chinese](docs/PaperNet-Free-Preview.zh.mp4) · [Mobile](docs/free-phone.png) · [Broadcast matrix](docs/free-matrix.png)
+
+**Can C stop hearing A without changing either computer’s VLAN?** In the two-switch example, select **Compare changes**, then turn off **10** under **Allowed VLANs**. C loses the broadcast. Keep the filter and drag C to the left switch. C receives the frame again because SW1 can deliver it locally.
+
+![A and C are on different switches in VLAN 10. The trunk allows VLANs 10 and 20.](docs/free-lab.png)
+
+- Connect two to five computers to SW1 or SW2. A drop on the middle strip unplugs a cable. With a computer focused, use the left arrow, right arrow or Delete. You can also use the switch buttons.
+- Choose the sender and step through the broadcast. The matrix explains each sender and receiver pair. Undo, redo and reset affect the current experiment.
+- Select **Share** to copy a code. Select the question option to hide the receivers until the student answers. [Try a prediction](https://ki123-gif.github.io/PaperNet/PaperNet-Free.html#PN1-QA-12-11450) or enter `PN1-QA-12-11450` through **Share → Load a code**. B receives locally. C shares the VLAN but the trunk blocks it. D is in a different VLAN.
+- A code contains the current ports, group IDs, sender, trunk settings and question mode. It excludes your answers and edit history. Codes work offline. On a deployed HTTPS site, the same code can be shared as a URL fragment.
+
+Run `npm run build:free` in `app` for the standalone page or `npm run review:serve -- --port=4198` for the full package. Open `http://127.0.0.1:4198/PaperNet-Free.html`. To record the local example with Playwright Chromium and FFmpeg, run `node tools/rehearse-free.mjs` after building. The free lab is a Layer 2 teaching simulation with one loop-free trunk, three VLANs and no routing. It sends no real traffic. The [published file manifest](https://ki123-gif.github.io/PaperNet/version.json) identifies the app and the recorded walkthrough separately.
 
 ### AR cards · 0.9 beta
 
@@ -129,7 +144,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite for the interactive home page. `/PaperNet-Lab.html`, `/PaperNet-Field.html` and `/PaperNet-Report.html` serve the same lessons and tools during development. Use a second terminal in `app` for the tests and standalone build.
+Open the localhost URL printed by Vite for the interactive home page. `/PaperNet-Free.html`, `/PaperNet-AR.html`, `/PaperNet-Lab.html`, `/PaperNet-Field.html` and `/PaperNet-Report.html` serve the same lessons and tools during development. Use a second terminal in `app` for the tests and standalone build.
 
 ```sh
 npm test
@@ -146,7 +161,7 @@ Run `npm run test:soak` separately to hold three synthetic cards in view for ten
 
 ### Prepare the local review package
 
-From `app`, run `npm run review:local`. This rebuilds the interactive home page, AR page, lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, AR page, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
+From `app`, run `npm run review:local`. This rebuilds the interactive home page, free lab, AR page, guided lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, free lab, AR page, guided lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
 
 Run `npm run review:serve` to preview a fresh package on the same computer at `http://127.0.0.1:4196/`. Use Ctrl+C to stop it. For a static host, use only the contents of the generated PaperNet folder. Keep the private draft, responses and work files out of public hosting.
 

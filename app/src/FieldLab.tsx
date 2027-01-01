@@ -306,7 +306,7 @@ function FieldLab() {
             </button>}
         </aside>
       </main>
-      <p className="field-foot">PaperNet 0.9.0-beta.1 · 仅在本机处理视频，不录音、不保存图像。计数无法区分模拟画面和真实纸卡。</p>
+      <p className="field-foot">PaperNet 1.0.0-beta.1 · 仅在本机处理视频，不录音、不保存图像。计数无法区分模拟画面和真实纸卡。</p>
     </div>
     </div>
     {reviewing ? <FieldEvidence onBack={() => {
