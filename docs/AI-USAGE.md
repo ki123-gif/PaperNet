@@ -1,4 +1,10 @@
-# AI assistance record · 0.8.0
+# AI assistance record · 0.9.0 beta 1
+
+## 2027-01-01 · Marker-based AR
+
+Codex implemented pattern-oriented corner ordering, camera projection, the offline paper simulator, WebGL rendering, UI controls and tests. It reused the existing detector, camera lifecycle, VLAN engine and 3D assets. The projection uses estimated focal length. The preview clip uses a scripted pointer and simulated cards. All tests involving a camera used synthetic frames. Physical calibration, real devices and classroom outcomes need human validation.
+
+## Earlier record · 0.8.0
 
 ## 2027-01-01 · Interactive 3D desk and step-by-step broadcast
 

@@ -245,3 +245,7 @@ footer>span{margin-right:auto;font-weight:600}
   .expanded .readout .sig,.expanded .readout svg:not(.close-trace svg){display:none}
 }
 @media(prefers-reduced-motion:reduce){.packet{display:none}.finder i{animation:none}.entry,.machine{transition:none!important}}
+.ar-link{color:#174ae3;font-weight:650}
+@media(max-width:650px){nav .movie{font-size:0;gap:0}nav .movie svg{width:20px}nav .ar-link{gap:5px}}
+@media(max-width:450px){nav .ar-link svg{display:none}}
+@media(max-width:365px){nav .movie{display:none}}

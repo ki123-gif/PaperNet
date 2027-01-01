@@ -237,7 +237,8 @@ function Home() {
       <div className="wrap mast">
         <div className="brand"><svg width="40" viewBox="0 0 42 36" aria-hidden="true"><path fill="#2455ef" d="M2 31 9 3l14 10L38 2l2 30-18-7z"/><path fill="#779cff" d="M9 3l14 10-21 18z"/><path fill="#1239af" d="M23 13l15-11-16 23L2 31z"/></svg>PaperNet</div>
         <nav>
-          <a className="movie" href="./PaperNet-Showcase.mp4" title={tr('150 seconds · English captions','150 秒 · 英文字幕')}><Icon id="movie"/>{tr('Watch demo','观看演示')}</a>
+          <a className="ar-link" href="./PaperNet-AR.html"><Icon id="cube"/>{tr('AR cards','AR 纸卡')}</a>
+          <a className="movie" aria-label={tr('Watch demo','观看演示')} href="./PaperNet-Showcase.mp4" title={tr('150 seconds · English captions','150 秒 · 英文字幕')}><Icon id="movie"/>{tr('Watch demo','观看演示')}</a>
           <a className="print" href="./PaperNet-Cards.pdf"><Icon id="print"/>{tr('Print cards','打印纸卡')}</a>
           <button className="lang" onClick={()=>setZh(!zh)}><Icon id="globe"/>{zh?'English':'中文'}</button>
           <a className="lab-link" href="./PaperNet-Lab.html">{tr('Open lab','进入实验室')}<Icon id="next"/></a>
@@ -345,7 +346,7 @@ function Home() {
       </>}
     </main>
     {!sheet && !expanded && <footer className="wrap">
-      <span>PaperNet 0.8.0</span>
+      <span>PaperNet 0.9.0-beta.1</span>
       <a className="small-print" href="./PaperNet-Cards.pdf">{tr('A4 cards','打印纸卡')}</a>
       <a href="./PaperNet-Lab.html#self-check">{tr('Self-check','学习自测')}</a>
       <a href="./PaperNet-Field.html">{tr('Camera checks','纸卡验收')}</a>

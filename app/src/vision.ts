@@ -1,8 +1,10 @@
 // Local, deliberately small marker family. A 6x6 black frame around 4x4 white bits.
 // Not an ArUco dictionary. No remote inference, image retention, or device access here.
 const codes = ['1001010111000011', '0100110110101001', '1100001110010101']
-type Pt = { x: number; y: number }
-type Hit = Pt & { angle: number; side: number; errors: number }
+export type Pt = { x: number; y: number }
+export type Quad = [Pt, Pt, Pt, Pt]
+// Normalized image positions, ordered with respect to the printed pattern.
+type Hit = Pt & { angle: number; side: number; errors: number; corners?: Quad }
 function cell(id: number, x: number, y: number): boolean {
   return x > 0 && x < 5 && y > 0 && y < 5 && codes[id][(y - 1) * 4 + x - 1] === '1'
 }
@@ -170,7 +172,12 @@ export function inspectFrame(frame: Frame, mode: Threshold = 'local') {
             l = pts[(r + 1) % 4]
           candidate = {
             id,
-            hit: { x: p.x / w, y: p.y / h, angle: Math.atan2(l.y - j.y, l.x - j.x), side: m, errors },
+            hit: { x: p.x / w, y: p.y / h, angle: Math.atan2(l.y - j.y, l.x - j.x), side: m, errors,
+              corners: [0, 1, 2, 3].map(i => {
+                const q = pts[(r + i) % 4]
+                return { x: q.x / w, y: q.y / h }
+              }) as Quad,
+            },
           }
         }
     }

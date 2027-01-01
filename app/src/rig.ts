@@ -11,6 +11,7 @@ const ink = '#132437', shell = '#f3f5f6', trim = '#a5b2c4'
 type Part = T.Mesh<T.BufferGeometry,T.Material>
 export type Station = {
   root: T.Group
+  topID?: T.Mesh
   setGroup(v: number): void
 }
 
@@ -61,7 +62,7 @@ function groundShadow() {
   })
 }
 
-export function makeHardware(canvas: HTMLCanvasElement, baking=false) {
+export function makeHardware(canvas: HTMLCanvasElement, baking=false, overhead=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:baking})
   if(!gl) return null
   const renderer = new T.WebGLRenderer({ canvas,context:gl, alpha:true, antialias:true })
@@ -174,6 +175,8 @@ export function makeHardware(canvas: HTMLCanvasElement, baking=false) {
     const screens=[inkMat(display(i,0)),inkMat(display(i,1))]
     if(baking) screens.push(inkMat(display(i,2)))
     const face=decal(root,screens[0],0,65,12.66,86,58)
+    // A small, matching equipment ID remains readable directly above the card.
+    const topID=overhead ? decal(root,screens[0],0,104.7,-14,34,23,true) : undefined
     for(const side of [-1,1]) {
       for(let n=0;n<8;n++)box(root,52.55*side,79-4*n,-29,.5,2,25,'#8191a7',.2)
     }
@@ -200,7 +203,8 @@ export function makeHardware(canvas: HTMLCanvasElement, baking=false) {
     batch(root)
     root.add(band)
     scene.add(root)
-    return {root,setGroup(v:number) {
+    return {root,topID,setGroup(v:number) {
+      if(topID) topID.material=screens[v]
       face.material=screens[v]
       band.material=surface(v===2?'#df7620':v?jade:blue)
     }}
@@ -244,7 +248,7 @@ export function makeHardware(canvas: HTMLCanvasElement, baking=false) {
   }
   return {
     stations,router,size,
-    render:()=>renderer.render(scene,cam),
+    render:(view:T.Camera=cam)=>renderer.render(scene,view),
     dispose(){
       shapes.forEach(g=>g.dispose())
       made.forEach(g=>g.dispose())

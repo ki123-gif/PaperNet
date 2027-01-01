@@ -5,7 +5,7 @@ import { name, same, type Game, type Event } from './engine'
 import { emptyMeter } from './meter'
 
 const blankFrame = { duplicates: [] as number[], brightness: 128 }
-export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
+export function useCameraFeed() {
   const [live, setLive] = useState(false),
     [stalled, setStalled] = useState(false),
     [error, setError] = useState(''),
@@ -20,8 +20,6 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
   const meter = useRef(emptyMeter())
   const [quality, setQuality] = useState(blankFrame)
   const ready = accepted(marks)
-  const positions = marks.map((t) => t.group)
-  const synced = ready && same(positions, g.c)
   function stop() {
     ++session.current
     camera.current?.getTracks().forEach((t) => {
@@ -171,6 +169,34 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
       if (hasFrameCallback) el.cancelVideoFrameCallback(frameId)
     }
   }, [live])
+  return {
+    open,
+    stop,
+    live,
+    error,
+    waiting,
+    video,
+    ratio,
+    marks,
+    meter,
+    ...quality,
+    aligned,
+    align,
+    ready,
+    stalled,
+    fresh,
+    realign,
+    clear: () => setError(''),
+  }
+}
+
+// Only the scored lesson commits moves. AR can inspect a free arrangement
+// through the same stream lifecycle, detector, and stability gate.
+export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
+  const feed = useCameraFeed()
+  const { marks, live, ready, aligned, align, fresh } = feed
+  const positions = marks.map((t) => t.group)
+  const synced = ready && same(positions, g.c)
   useEffect(() => {
     if (!live || !ready || !fresh()) return
     if (!aligned) {
@@ -185,25 +211,9 @@ export function useLabCamera(g: Game, dispatch: (e: Event) => void) {
       if (g.c[port] !== to) dispatch({ type: 'move', action: { port, to } })
     })
   }, [live, marks, aligned, g.phase])
-  return {
-    open,
-    stop,
-    live,
-    error,
-    waiting,
-    video,
-    ratio,
-    marks,
-    meter,
-    ...quality,
-    aligned,
-    synced,
-    stalled,
-    fresh,
-    realign,
-    clear: () => setError(''),
-  }
+  return { ...feed, synced }
 }
+
 export function PrintCards() {
   return (
     <section className="print">

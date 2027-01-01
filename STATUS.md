@@ -1,4 +1,27 @@
-# PaperNet 交接 · 2027-01-01 · v0.8.0
+# PaperNet 交接 · 2027-01-01 · v0.9.0-beta.1
+
+**[本机 AR 实验](release/PaperNet-AR.html)** · [新版首页](release/index.html) · [测试记录](docs/TEST-REPORT.md) · [真机记录表](docs/FIELD-TEST.md)
+
+[公开试玩](https://ki123-gif.github.io/PaperNet/) · [在线 AR 纸卡](https://ki123-gif.github.io/PaperNet/PaperNet-AR.html) · [中文演示](docs/PaperNet-AR-Preview.zh.mp4) · [发布清单](https://ki123-gif.github.io/PaperNet/version.json) · [Pages 提交](https://github.com/ki123-gif/PaperNet/commit/d10f055675e05bb5c45d78fdda97b968cf64f1d2)。公开站点使用 v0.9.0-beta.1 验收包，150 秒主视频仍为 v0.8.0。
+
+## 体验 AR 纸卡
+
+在 `app` 下运行 `npm run review:serve -- --port=4197`。打开 `http://127.0.0.1:4197/PaperNet-AR.html`。不使用相机时也可打开本地 HTML。离线包为 `work/PaperNet-Review-0.9.0-beta.1.zip`，解压后保留同一目录的所有文件。首页的 150 秒演示仍是 v0.8.0，清单单独标注了录像版本。
+
+1. 选 A，切换“看标记”观察四边，点“旋转”和“缩小”。切回“显示叠加”。模型朝向和大小改变，接收方仍然是 C。
+2. 选 C，遮挡再移开。系统在不完整时停止判断，恢复后需要连续三次稳定采样。
+3. 把 A 拖到右侧。点“发送广播”，观察交换机向 B 转发并跳过 C。
+4. 使用实物时，在本机或 HTTPS 上点击“开启相机”，对准[打印纸卡](release/PaperNet-Cards.pdf)。按[记录表](docs/FIELD-TEST.md)另行记录真实环境数据。切回模拟纸卡、离开页面或隐藏标签页时关闭视频。
+
+## 技术与证据
+
+识别器先从黑白图案读出编号和正向，再把四角按纸卡本地坐标排序。投影矩阵使电脑底座随平面移动。高度使用估计焦距，无物理长度标定。规则引擎仍按中心所在区域判定 VLAN。旋转、缩放和 3D 绘制都不能直接改写广播结果。缺少 WebGL 时保留标签和纸卡操作。
+
+本轮已测软件、模拟画面和合成视频。现场仍需测不同机型、斜拍、反光、遮挡恢复与十分钟运行。尚未测量真实教学效果。
+
+---
+
+## 历史交接 · 2027-01-01 · v0.8.0
 
 **本机试玩**　[3D 实验桌](release/index.html) · [150 秒演示](release/PaperNet-Showcase.mp4) · [A4 纸卡](release/PaperNet-Cards.pdf) · [测试记录](docs/TEST-REPORT.md)
 

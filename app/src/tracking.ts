@@ -1,4 +1,4 @@
-import type { Hit } from './vision'
+import type { Hit, Quad } from './vision'
 export type Track = {
   hit: Hit | null
   group: number
@@ -20,6 +20,15 @@ export function track(last: Track[], frame: (Hit | null)[], now = performance.no
     const group = p.x < 0.46 ? 0 : p.x > 0.54 ? 1 : -1
     const a = prev.hit
     const hit = a ? { ...p, x: a.x * 0.36 + p.x * 0.64, y: a.y * 0.36 + p.y * 0.64 } : p
+    // Blend corresponding physical corners, never the angle across its ±π seam.
+    // On loss, the history is empty. Group decisions always use the new center.
+    const old = a?.corners
+    if (old && p.corners) {
+      hit.corners = p.corners.map((q, j) => ({
+        x: old[j].x * .36 + q.x * .64,
+        y: old[j].y * .36 + q.y * .64,
+      })) as Quad
+    }
     return { hit, group, n: group === -1 ? 0 : group === prev.group ? prev.n + 1 : 1 }
   })
 }

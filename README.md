@@ -1,8 +1,24 @@
-# PaperNet · VLAN Lab · 0.8.0
+# PaperNet · VLAN Lab · 0.9.0 beta 1
+
+**[Play v0.9 beta](https://ki123-gif.github.io/PaperNet/) · [Open AR cards](https://ki123-gif.github.io/PaperNet/PaperNet-AR.html)** · [Print A4 cards](release/PaperNet-Cards.pdf) · [中文说明](STATUS.md)
+
+### AR cards · 0.9 beta
+
+Open the [live AR desk](https://ki123-gif.github.io/PaperNet/PaperNet-AR.html) or [run it offline](release/PaperNet-AR.html). Try the sample cards without giving camera access. Switch to **Markers** to see the measured edges. Select A and turn it. Its model rotates, but C still receives A’s broadcast. Cover a card to pause the result. Reveal it, drag A across the line and send the broadcast again. Now only B receives it.
+
+![Three model computers over the detected markers on the sample tabletop](docs/ar-desk.png)
+
+[28-second preview in Chinese](docs/PaperNet-AR-Preview.zh.mp4) · [Marker outlines](docs/ar-markers.png) · [Mobile layout](docs/ar-phone.png) · [Camera field protocol](docs/FIELD-TEST.md)
+
+For physical cards, use **Start camera** on localhost or HTTPS. Video processing stays on the device. The marker plane comes from four ordered corners. A pinhole camera with estimated focal length supplies model height. **Edge** reports the shortest side in the sampled image, in pixels. **Angle** is the projected top edge relative to image horizontal. If WebGL is unavailable, the overlay shows labels. Printed cards and real camera performance still need field tests.
+
+From `app`, `npm run review:serve -- --port=4197` serves the beta at `http://127.0.0.1:4197/PaperNet-AR.html`. Use `npm run build:ar` to build just the AR page. Run `node tools/rehearse-ar.mjs` after that with Playwright Chromium and FFmpeg to record a Chinese walkthrough of the sample desk under `work`. The public 150-second walkthrough is for 0.8.0.
+
+## The one-move challenge
 
 **Can you move one card so only B hears A?** Send a broadcast across a miniature network, pause at a switch port and change the result with one move. Then try the same challenge with printed cards. Each card changes the VLAN assigned to one simulated switch port.
 
-**[Play PaperNet](https://ki123-gif.github.io/PaperNet/)** · [150-second demo](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [Print A4 cards](release/PaperNet-Cards.pdf) · [English captions](release/PaperNet-Showcase.en.srt) · [Tests](docs/TEST-REPORT.md) · [中文说明](STATUS.md)
+[150-second demo](https://ki123-gif.github.io/PaperNet/PaperNet-Showcase.mp4) · [English captions](release/PaperNet-Showcase.en.srt) · [Tests](docs/TEST-REPORT.md)
 
 To play offline, keep the files in `release` together and open `index.html` in a browser. The [public version manifest](https://ki123-gif.github.io/PaperNet/version.json) lists the published files and their SHA-256 digests.
 
@@ -130,11 +146,11 @@ Run `npm run test:soak` separately to hold three synthetic cards in view for ten
 
 ### Prepare the local review package
 
-From `app`, run `npm run review:local`. This rebuilds the interactive home page, lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
+From `app`, run `npm run review:local`. This rebuilds the interactive home page, AR page, lab, field page and report, checks them against the copies in `release` and prints a fresh folder under `work/reviews`. If any copy differs, inspect it and update the release file after testing. The folder includes the bilingual index, AR page, lab, self-check link, field page, classroom report, A4 PDF, captioned MP4, subtitles and a manifest with file sizes and SHA-256 digests.
 
 Run `npm run review:serve` to preview a fresh package on the same computer at `http://127.0.0.1:4196/`. Use Ctrl+C to stop it. For a static host, use only the contents of the generated PaperNet folder. Keep the private draft, responses and work files out of public hosting.
 
-The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. For 0.8.0, build all four pages and install the Playwright Chromium shell. Run `node tools/rehearse.mjs` then `node tools/render-demo.mjs` from `app` with FFmpeg and libass available. The scripts write local video under `work/showcase-080`, using a scripted pointer, a synthetic stream and the English captions in `release`. The encoder refuses to overwrite a previous MP4. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
+The earlier [virtual walkthrough](release/PaperNet-Walkthrough.mp4) shows 0.4.0. To reproduce the 0.8.0 walkthrough, use the 0.8.0 source commit, build all four pages and install the Playwright Chromium shell. Run `node tools/rehearse.mjs` then `node tools/render-demo.mjs` from `app` with FFmpeg and libass available. The scripts write local video under `work/showcase-080`, using a scripted pointer, a synthetic stream and the English captions in `release`. The encoder refuses to overwrite a previous MP4. Check the actual opening, caption timing, registration division and evidence before publishing an edit.
 
 ## How it works
 

@@ -5,6 +5,7 @@ import { createReadStream, statSync } from 'node:fs'
 const entries = new Map([
   ['/', '/home.html'],
   ['/PaperNet-Lab.html', '/index.html'],
+  ['/PaperNet-AR.html', '/ar.html'],
   ['/PaperNet-Field.html', '/field.html'],
   ['/PaperNet-Report.html', '/report.html'],
 ])

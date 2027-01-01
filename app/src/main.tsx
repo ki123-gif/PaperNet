@@ -738,6 +738,7 @@ function App() {
       </div>
       <dialog ref={cameraEntry} aria-labelledby="camera-guide">
         <h2 id="camera-guide">{tr('Set up your paper cards', '准备实体纸卡')}</h2>
+        <a className="ar-link" href="./PaperNet-AR.html">{tr('Try AR with sample cards first →','先用模拟纸卡体验 AR →')}</a>
         <p>{tr('Print A, B and C with their white borders. In the camera view, place A and C on the left and B on the right.',
           '打印 A、B、C 三张卡并保留白边。按镜头中的画面摆放，A、C 在左，B 在右。')}</p>
         <p>{tr('Camera mode is experimental. Video stays on your device. You can also play without a camera.',

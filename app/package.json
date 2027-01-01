@@ -1,7 +1,8 @@
 {
   "name": "papernet-lab",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0-beta.1",
+  "walkthroughVersion": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,8 +12,9 @@
     "test": "vitest run tests",
     "bake:desk": "node tools/bake-hardware.mjs",
     "study:report": "node tools/study-report.mjs",
-    "review:local": "npm run build && npm run build:field && npm run build:report && npm run build:home && node tools/prepare-review.mjs",
+    "review:local": "npm run build && npm run build:field && npm run build:report && npm run build:home && npm run build:ar && node tools/prepare-review.mjs",
     "review:serve": "npm run review:local -- --serve",
+    "build:ar": "vite build --mode ar && node tools/notices.mjs --ar",
     "build:home": "vite build --mode home && node tools/notices.mjs --home",
     "build:report": "vite build --mode report && node tools/notices.mjs --report",
     "build:field": "vite build --mode field && node tools/notices.mjs --field",
@@ -21,7 +23,7 @@
     "test:light": "node tests/light.mjs",
     "test:soak": "npm run build && playwright test camera.soak.ts --config=playwright.soak.ts",
     "test:field:soak": "npm run build:field && playwright test field.soak.ts --config=playwright.soak.ts",
-    "test:e2e": "npm run build && npm run build:report && npm run build:home && playwright test"
+    "test:e2e": "npm run build && npm run build:report && npm run build:home && npm run build:ar && playwright test"
   },
   "dependencies": {
     "react": "^19.2.3",
